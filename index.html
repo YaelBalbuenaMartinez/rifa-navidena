@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rifa de Regalos Sorpresa</title>
+<meta name="description" content="Intercambio de regalos sorpresa: escribe tus sugerencias y abre el nombre de quien te tocó.">
+<meta name="theme-color" content="#1f5131">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: papel nevado + pino profundo + cereza + oro. Fraunces display / Outfit texto. Nieve cayendo, guirnalda de luces, listones y moños; todo en SVG y CSS. */
+:root{--paper:#fdf6ea;--paper2:#f6ead6;--card:#fffdf9;--ink:#241a12;--soft:#6c5c4c;--line:#e6d7bf;--pine:#1f5131;--pine2:#2f7046;--berry:#a8201a;--berry2:#c62f27;--gold:#b98b2a;--gold2:#e8c468;--shadow:0 1px 2px rgba(36,26,18,.05),0 10px 30px -14px rgba(36,26,18,.25)}
+@media (prefers-color-scheme:dark){:root{--paper:#111614;--paper2:#161d19;--card:#1b231f;--ink:#f2e9da;--soft:#a79f92;--line:#2f3a34;--pine:#8fd3a6;--pine2:#6fbf8a;--berry:#ef8077;--berry2:#f49b93;--gold:#e0b45c;--gold2:#f0d38f;--shadow:0 1px 2px rgba(0,0,0,.35),0 12px 32px -16px rgba(0,0,0,.7)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 Outfit,system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+a{color:var(--pine)}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--pine2);outline-offset:2px}
+::placeholder{color:var(--soft);opacity:.8}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+.muted{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-6%;display:block;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.75;filter:blur(.3px);animation:fall linear infinite}
+@media (prefers-color-scheme:dark){.snow i{opacity:.35}}
+@keyframes fall{0%{transform:translate3d(0,-10vh,0) rotate(0)}100%{transform:translate3d(14px,108vh,0) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+</style>
+<div class="snow" aria-hidden="true" id="snow"></div>
+
+<style>
+.hero{position:relative;overflow:hidden;padding:40px 0 54px;text-align:center;color:#f8f2e4}
+.hero{background:radial-gradient(130% 100% at 50% -20%,#2f7a4b 0%,#1d5031 48%,#12361f 100%)}
+@media (prefers-color-scheme:dark){.hero{background:radial-gradient(130% 100% at 50% -20%,#1e3327 0%,#15241b 50%,#0d1512 100%)}}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(115deg,#f3e9d6 0 12px,#c62f27 12px 24px);opacity:.92}
+.stars{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.garland{position:absolute;left:-2%;right:-2%;top:0;height:54px;pointer-events:none}
+.bulb{animation:twinkle 3.4s ease-in-out infinite}
+.bulb:nth-child(2n){animation-delay:.7s}.bulb:nth-child(3n){animation-delay:1.5s}.bulb:nth-child(5n){animation-delay:2.2s}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.hero h1{font-size:clamp(30px,6.4vw,48px);letter-spacing:-.015em;margin-top:28px;text-shadow:0 2px 14px rgba(0,0,0,.25)}
+.hero h1 em{font-style:italic;color:var(--gold2)}
+.hero .sub{margin:12px auto 0;max-width:31em;opacity:.88;font-size:15.5px}
+.evt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0 0}
+.evt span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:13.5px;backdrop-filter:blur(2px)}
+.evt button{background:none;border:1px dashed rgba(255,255,255,.45);color:inherit;border-radius:999px;padding:6px 14px;font-size:13px;opacity:.85}
+.evt button:hover{opacity:1}
+.bow{display:block;margin:0 auto}
+</style>
+<header class="hero">
+  <svg class="stars" viewBox="0 0 400 220" aria-hidden="true"><g fill="#fff"><circle cx="34" cy="96" r="1.5"/><circle cx="96" cy="130" r="1"/><circle cx="162" cy="88" r="1.3"/><circle cx="214" cy="142" r="1"/><circle cx="288" cy="102" r="1.6"/><circle cx="352" cy="126" r="1.1"/><circle cx="62" cy="186" r="1.2"/><circle cx="256" cy="192" r="1.3"/><circle cx="372" cy="176" r="1"/><circle cx="12" cy="146" r="1"/></g></svg>
+  <svg class="garland" viewBox="0 0 420 54" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 6 Q 52 40 105 10 T 210 10 T 315 10 T 420 6" fill="none" stroke="#0d2b1a" stroke-width="2.5" opacity=".8"/>
+    <g>
+      <circle class="bulb" cx="52" cy="27" r="5.5" fill="#e8484a"/><circle class="bulb" cx="105" cy="12" r="5.5" fill="#f0c86a"/>
+      <circle class="bulb" cx="157" cy="27" r="5.5" fill="#6fbf8a"/><circle class="bulb" cx="210" cy="12" r="5.5" fill="#e8484a"/>
+      <circle class="bulb" cx="262" cy="27" r="5.5" fill="#f0c86a"/><circle class="bulb" cx="315" cy="12" r="5.5" fill="#6fbf8a"/>
+      <circle class="bulb" cx="367" cy="27" r="5.5" fill="#e8484a"/><circle class="bulb" cx="16" cy="18" r="5.5" fill="#f0c86a"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <svg class="bow" width="54" height="54" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect x="4" y="18" width="40" height="26" rx="3" fill="#c62f27"/><rect x="4" y="18" width="40" height="26" rx="3" stroke="#8d1a15" stroke-width="1.5"/>
+      <rect x="20" y="18" width="8" height="26" fill="#e8c468"/><rect x="4" y="26" width="40" height="7" fill="#e8c468"/>
+      <path d="M24 18c-5-10-16-9-14-2 1.6 5.6 10 5.3 14 2Zm0 0c5-10 16-9 14-2-1.6 5.6-10 5.3-14 2Z" fill="#e8c468" stroke="#b98b2a" stroke-width="1.2" stroke-linejoin="round"/>
+    </svg>
+    <h1>Rifa de <em>Regalos Sorpresa</em></h1>
+    <p class="sub">Ya salió el sorteo. Escribe lo que te gustaría recibir y después abre el nombre de quien te tocó.</p>
+    <div class="evt" id="evt"></div>
+  </div>
+</header>
+
+<style>
+.banner{margin:18px auto 0;padding:13px 15px;border-radius:12px;font-size:14.5px;display:none;border:1px solid}
+.banner.show{display:block}
+.banner.warn{background:#fdf0cf;border-color:#e9cf8e;color:#5c4411}
+.banner.bad{background:#fbe3e1;border-color:#edb8b3;color:#7a1f19}
+@media (prefers-color-scheme:dark){.banner.warn{background:#33290f;border-color:#574516;color:#f0d79a}.banner.bad{background:#361a18;border-color:#5c2a25;color:#f3b9b3}}
+.tabs{display:flex;gap:7px;margin:24px 0 0;flex-wrap:wrap}
+.tabs button{flex:1 1 180px;background:var(--paper2);border:1px solid var(--line);border-radius:14px 14px 0 0;border-bottom:none;padding:13px 10px;color:var(--soft);font-weight:500;font-size:14.5px;position:relative;transition:background .15s,color .15s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--card);font-weight:600}
+.tabs button[aria-selected=true]::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(115deg,var(--berry2) 0 8px,#f6ead6 8px 16px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:0 0 18px 18px;box-shadow:var(--shadow);padding:24px}
+.panel[hidden]{display:none}
+.step{font:600 12px/1 Outfit;letter-spacing:.1em;text-transform:uppercase;color:var(--berry);display:inline-flex;align-items:center;gap:6px;margin-bottom:8px}
+.step::before{content:"";width:16px;height:16px;background:var(--berry);-webkit-mask:radial-gradient(circle at 50% 50%,#000 42%,transparent 44%);mask:radial-gradient(circle at 50% 50%,#000 42%,transparent 44%)}
+.panel h2{font-size:23px;margin-bottom:6px}
+.panel>p.lead{margin:0 0 18px;color:var(--soft);font-size:15px}
+label{display:block;font-weight:500;font-size:14px;margin:15px 0 5px}
+label .hint{font-weight:400;color:var(--soft)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.idea-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:start}
+@media (max-width:620px){.idea-row{grid-template-columns:1fr auto;margin-bottom:14px}.idea-row input:nth-child(1){grid-column:1;grid-row:1}.idea-row button{grid-column:2;grid-row:1}.idea-row input:nth-child(2){grid-column:1/-1;grid-row:2}}
+.idea-row button{background:none;border:1px solid var(--line);border-radius:10px;color:var(--soft);width:42px;height:42px;line-height:1}
+.idea-row button:hover{color:var(--berry);border-color:var(--berry)}
+.addbtn{background:none;border:1px dashed var(--line);color:var(--pine);border-radius:10px;padding:9px 15px;font-size:14px;font-weight:500}
+.addbtn:hover{border-color:var(--pine);background:var(--paper2)}
+.primary{background:linear-gradient(180deg,var(--berry2),var(--berry));color:#fff;border:none;border-radius:999px;padding:13px 27px;font-weight:600;box-shadow:0 8px 18px -10px rgba(168,32,26,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+.primary:disabled{opacity:.5;box-shadow:none}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:12px 20px;color:var(--ink);font-weight:500}
+.ghost:hover{border-color:var(--pine)}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+.note{font-size:13.5px;color:var(--soft);margin:14px 0 0}
+.who{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line)}
+.who h3{font-size:15px;font-family:Outfit;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+</style>
+
+<main class="wrap">
+  <div id="banner" class="banner"></div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t1" aria-controls="p1" aria-selected="true">1 · Mis sugerencias</button>
+    <button role="tab" id="t2" aria-controls="p2" aria-selected="false">2 · ¿Quién me tocó?</button>
+    <button role="tab" id="t3" aria-controls="p3" aria-selected="false">3 · Ideas de regalo</button>
+  </div>
+
+  <section class="panel" role="tabpanel" id="p1" aria-labelledby="t1">
+    <span class="step">Paso 1</span>
+    <h2>Escribe lo que te gustaría recibir</h2>
+    <p class="lead">Tus sugerencias las verá únicamente la persona que te tocó. Entre más concreto, mejor: talla, color, sabor, marca, un enlace.</p>
+
+    <label for="f-nombre">Tu nombre <span class="hint">· tal como lo conocen en el grupo</span></label>
+    <input id="f-nombre" autocomplete="name" placeholder="Ej. María Fernanda">
+
+    <label>Tus ideas de regalo <span class="hint">· de 1 a 8, la primera es la que más quieres</span></label>
+    <div id="ideas"></div>
+    <button type="button" class="addbtn" id="add-idea">+ Agregar otra idea</button>
+
+    <div class="row2">
+      <div>
+        <label for="f-talla">Tallas <span class="hint">· opcional</span></label>
+        <input id="f-talla" placeholder="Ropa M, calzado 26, gorra única">
+      </div>
+      <div>
+        <label for="f-colores">Colores o estilos que te gustan</label>
+        <input id="f-colores" placeholder="Verde, negro, nada con brillos">
+      </div>
+    </div>
+
+    <label for="f-evitar">Mejor no me regalen <span class="hint">· alergias, cosas repetidas, lo que de plano no</span></label>
+    <input id="f-evitar" placeholder="Nada con nuez, ni velas">
+
+    <label for="f-notas">Algo más que quieras decir</label>
+    <textarea id="f-notas" rows="3" placeholder="Cualquier detalle útil: dónde se consigue, para qué lo quiero, mi talla de anillo..."></textarea>
+
+    <div class="actions">
+      <button class="primary" id="save">Guardar mis sugerencias</button>
+      <button class="ghost" id="load" type="button">Ya las había escrito, cargarlas</button>
+      <span id="save-msg" class="muted" style="font-size:14px"></span>
+    </div>
+    <p class="note">Puedes volver a entrar y cambiarlas cuantas veces quieras: se guardan con tu nombre.</p>
+
+    <div class="who">
+      <h3>🎄 Ya escribieron sus sugerencias</h3>
+      <div class="chips" id="registrados"><span class="muted">Cargando…</span></div>
+    </div>
+  </section>
+
+  <style>
+  .aviso{display:flex;gap:12px;align-items:flex-start;background:#fff4e3;border:1.5px dashed var(--berry);border-radius:14px;padding:15px 16px;margin:0 0 20px}
+  @media (prefers-color-scheme:dark){.aviso{background:#2b1f14}}
+  .aviso .ic{flex:none;font-size:20px;line-height:1.3}
+  .aviso b{display:block;font-size:15px;margin-bottom:3px}
+  .aviso p{margin:0;font-size:14px;color:var(--soft)}
+  .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+  .names button{position:relative;text-align:left;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 40px;font-size:15.5px;font-weight:500;color:var(--ink);transition:transform .12s,border-color .12s,background .12s}
+  .names button::before{content:"";position:absolute;left:14px;top:50%;margin-top:-7px;width:14px;height:14px;border-radius:3px;background:var(--berry);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+  .names button::after{content:"";position:absolute;left:14px;top:50%;margin-top:-7px;width:14px;height:14px;background:linear-gradient(90deg,transparent 42%,var(--gold2) 42% 58%,transparent 58%),linear-gradient(0deg,transparent 42%,var(--gold2) 42% 58%,transparent 58%)}
+  .names button:hover{transform:translateY(-2px);border-color:var(--pine);background:var(--card)}
+  .names .yo{opacity:.5;cursor:default;font-style:italic}
+  .names .yo:hover{transform:none;border-color:var(--line);background:var(--paper2)}
+  .confirm{text-align:center;border:1.5px solid var(--gold);border-radius:16px;padding:26px 20px;background:var(--paper2)}
+  .confirm h3{font-size:26px;margin:10px 0 6px}
+  .confirm p{color:var(--soft);font-size:14.5px;max-width:34em;margin:0 auto}
+  .confirm .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .giftcard{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper2);animation:unwrap .45s cubic-bezier(.2,.8,.3,1)}
+  @keyframes unwrap{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+  .giftcard header{position:relative;background:linear-gradient(135deg,var(--pine2),var(--pine));color:#f8f2e4;padding:20px 20px 22px;text-align:center;overflow:hidden}
+  @media (prefers-color-scheme:dark){.giftcard header{background:linear-gradient(135deg,#24402e,#17261d)}}
+  .giftcard header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px)}
+  .giftcard header .k{position:relative;font:600 11px/1 Outfit;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+  .giftcard header h3{position:relative;font-size:28px;margin-top:6px}
+  .giftcard .body{padding:20px}
+  .ideas-list{list-style:none;margin:0;padding:0;counter-reset:i}
+  .ideas-list li{counter-increment:i;padding:14px 0;border-bottom:1px dashed var(--line)}
+  .ideas-list li:last-child{border-bottom:none}
+  .ideas-list .txt{display:flex;gap:11px;font-size:17px;font-weight:500;align-items:baseline}
+  .ideas-list .txt::before{content:counter(i);font:700 12px/1.7 Outfit;background:var(--berry);color:#fff;min-width:21px;height:21px;border-radius:50%;text-align:center;flex:none}
+  @media (prefers-color-scheme:dark){.ideas-list .txt::before{color:#2a1210}}
+  .shops{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0 32px}
+  .shops a{font-size:12.5px;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--pine);font-weight:500}
+  .shops a:hover{border-color:var(--pine)}
+  .shops a.own{border-color:var(--gold);color:var(--gold)}
+  .meta-grid{margin:16px 0 0;display:grid;gap:10px}
+  .meta-grid div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14.5px}
+  .meta-grid b{display:block;font:600 11.5px/1.5 Outfit;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+  .empty{text-align:center;padding:32px 18px;border:1px dashed var(--line);border-radius:16px;color:var(--soft)}
+  .undo{display:block;margin:18px auto 0;background:none;border:none;color:var(--soft);font-size:12.5px;text-decoration:underline;opacity:.7}
+  .undo:hover{opacity:1;color:var(--berry)}
+  </style>
+  <section class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+    <span class="step">Paso 2</span>
+    <h2>Abre el nombre de quien te tocó</h2>
+    <p class="lead">Elige de la lista a la persona que te salió en el sorteo. Solo puedes abrir una, así que revísalo bien antes de confirmar.</p>
+    <div id="pick-area"></div>
+  </section>
+
+  <style>
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+  .filters button{background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:13.5px;color:var(--soft);font-weight:500}
+  .filters button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#f8f2e4}
+  .cats{display:grid;gap:14px}
+  .cat{border:1px solid var(--line);border-radius:16px;padding:17px 18px;background:var(--paper2)}
+  .cat h3{font-size:18.5px;display:flex;align-items:center;gap:10px}
+  .cat h3 .ic{font-size:21px}
+  .cat>p{margin:6px 0 13px;font-size:14px;color:var(--soft)}
+  .items{display:grid;gap:9px}
+  .item{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+  .item .nm{font-size:15px;font-weight:500}
+  .item .pr{font-size:12px;color:var(--soft);display:block;font-weight:400}
+  .item .lk{display:flex;gap:5px;flex-wrap:wrap}
+  .item .lk a{font-size:12.5px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--pine);background:var(--paper2);font-weight:500}
+  .item .lk a:hover{border-color:var(--pine)}
+  .foot{position:relative;z-index:1;text-align:center;padding:36px 18px 48px;color:var(--soft);font-size:13.5px}
+  .foot svg{display:block;margin:0 auto 10px}
+  </style>
+  <section class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+    <span class="step">Paso 3</span>
+    <h2>Ideas de regalo que se encuentran en línea</h2>
+    <p class="lead">Si la persona que te tocó no escribió nada o quieres algo extra, aquí hay ideas por categoría. Cada una abre una búsqueda en tiendas mexicanas; los precios son aproximados.</p>
+    <div class="filters" id="filters">
+      <button aria-pressed="true" data-tier="all">Todos</button>
+      <button aria-pressed="false" data-tier="1">Menos de $300</button>
+      <button aria-pressed="false" data-tier="2">$300 – $700</button>
+      <button aria-pressed="false" data-tier="3">Más de $700</button>
+    </div>
+    <div class="cats" id="cats"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#b98b2a" stroke-width="1.3" aria-hidden="true"><path d="M12 3v18M3 8h18M6 8c0-2 1.5-3.5 3-3.5S12 6 12 8M18 8c0-2-1.5-3.5-3-3.5S12 6 12 8"/><rect x="3" y="8" width="18" height="13" rx="2"/></svg>
+  Feliz intercambio 🎄 Nadie puede ver a quién le tocó quién.
+</footer>
+
+<style>
+/* Botón principal en modo oscuro: rojo profundo, no salmón */
+@media (prefers-color-scheme:dark){.primary{background:linear-gradient(180deg,#c9392f,#a82820);color:#fff;box-shadow:0 8px 18px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.18)}}
+/* Banda de modo demo */
+.banner.demo{background:#e7f0e9;border-color:#b6d4bf;color:#1d4a2e}
+@media (prefers-color-scheme:dark){.banner.demo{background:#172a1d;border-color:#2b4a35;color:#aedcbc}}
+
+/* Celular: texto y botones más grandes, todo en una columna */
+@media (max-width:640px){
+  body{font-size:17px}
+  .wrap{padding:0 14px}
+  .hero{padding:34px 0 46px}
+  .evt span,.evt button{font-size:13.5px;padding:7px 14px}
+  .tabs{gap:7px;margin-top:20px}
+  .tabs button{flex:1 1 100%;border-radius:12px;border-bottom:1px solid var(--line);font-size:16.5px;padding:15px 12px}
+  .tabs button[aria-selected=true]{border-color:var(--berry)}
+  .tabs button[aria-selected=true]::before{border-radius:12px 12px 0 0}
+  .panel{border-radius:16px;padding:20px 16px;margin-top:4px}
+  .panel h2{font-size:22px}
+  label{font-size:15.5px;margin-top:18px}
+  input,textarea{padding:13px 13px;border-radius:12px}
+  .idea-row button{width:48px;height:48px;font-size:20px}
+  .addbtn{width:100%;padding:13px}
+  .actions{flex-direction:column;align-items:stretch;gap:12px}
+  .actions button{width:100%;padding:15px 20px;font-size:16.5px}
+  #save-msg{text-align:center}
+  .aviso{flex-direction:row;padding:16px}
+  .aviso p{font-size:14.5px}
+  .names{grid-template-columns:1fr;gap:9px}
+  .names button{font-size:17px;padding:17px 16px 17px 44px}
+  .confirm{padding:24px 16px}
+  .confirm h3{font-size:25px}
+  .confirm .btns{flex-direction:column}
+  .confirm .btns button{width:100%;padding:15px;font-size:16.5px}
+  .giftcard header h3{font-size:25px}
+  .ideas-list .txt{font-size:17px}
+  .shops{margin-left:0;gap:7px}
+  .shops a{font-size:14px;padding:8px 13px}
+  .item{flex-direction:column;align-items:stretch;gap:9px}
+  .item .lk{gap:7px}
+  .item .lk a{font-size:14px;padding:7px 13px}
+  .filters button{font-size:14.5px;padding:9px 15px}
+  .cat{padding:15px 14px}
+  .meta-grid div{font-size:15px}
+  .undo{font-size:14px;padding:10px}
+}
+/* Enlaces de tienda algo más grandes también en escritorio */
+.shops a,.item .lk a{font-size:13.5px;padding:5px 12px}
+</style>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function slug(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+
+/* ---------- modo demo (#demo): participantes de prueba, nada se guarda ---------- */
+var DEMO=(location.hash||"")==="#demo";
+function lsKey(k){return (DEMO?"rifa:demo:":"rifa:")+k}
+function demoDb(){
+  var n=Date.now();
+  var D={wishlists:{
+    "ana-sofia":{nombre:"Ana Sofía",slug:"ana-sofia",talla:"Ropa M",colores:"Beige, verde olivo",evitar:"Nada con nuez",notas:"Si es café, que sea de Veracruz.",actualizado:n-400000,
+      ideas:[{texto:"Prensa francesa para café",link:"https://www.amazon.com.mx/s?k=prensa+francesa"},{texto:"Libreta de hoja punteada",link:""},{texto:"Velas aromáticas de vainilla",link:""}]},
+    "don-rafael":{nombre:"Don Rafael",slug:"don-rafael",talla:"Suéter G, calzado 28",colores:"Café, gris",evitar:"Nada que use pilas",notas:"Me gusta todo lo de jardín.",actualizado:n-700000,
+      ideas:[{texto:"Tijeras de podar",link:""},{texto:"Termo para café grande",link:""}]},
+    "diego":{nombre:"Diego",slug:"diego",talla:"",colores:"Azul",evitar:"",notas:"",actualizado:n-900000,
+      ideas:[{texto:"Juego de mesa de estrategia",link:""},{texto:"Termo deportivo",link:""}]},
+    "regina":{nombre:"Regina",slug:"regina",talla:"Calzado 24",colores:"Rosa, dorado",evitar:"Perfumes fuertes",notas:"",actualizado:n-120000,
+      ideas:[{texto:"Set de skincare",link:""}]},
+    "mauricio":{nombre:"Mauricio",slug:"mauricio",talla:"",colores:"",evitar:"",notas:"",actualizado:n-50000,ideas:[]},
+    "valentina":{nombre:"Valentina",slug:"valentina",talla:"",colores:"Pasteles",evitar:"",notas:"Soy team manualidades.",actualizado:n-20000,
+      ideas:[{texto:"Acuarelas y pinceles",link:""},{texto:"Cámara instantánea",link:""}]}
+  },meta:{evento:{presupuesto:"$500",fecha:"24 de diciembre",lugar:"Casa de la abuela"}}};
+  var subs=[];
+  function snapOf(c){return {docs:Object.keys(D[c]||{}).map(function(k){return{id:k,data:function(){return D[c][k]}}})}}
+  function fire(c){subs.forEach(function(s){if(s.col===c)s.cb(snapOf(c))})}
+  function docApi(c,id){return{
+    get:function(){return Promise.resolve({data:function(){return (D[c]&&D[c][id])||null}})},
+    set:function(o){D[c]=D[c]||{};D[c][id]=o;fire(c);return Promise.resolve()}};
+  }
+  return {doc:function(p){var a=String(p).split("/");return docApi(a[0],a[1])},
+    collection:function(c){return{
+      get:function(){return Promise.resolve(snapOf(c))},
+      doc:function(id){return docApi(c,id)},
+      onSnapshot:function(cb){subs.push({col:c,cb:cb});setTimeout(function(){cb(snapOf(c))},50);return function(){}}
+    }}};
+}
+
+/* ---------- nieve ---------- */
+(function(){
+  var box=document.getElementById("snow");if(!box)return;
+  for(var i=0;i<16;i++){
+    var f=document.createElement("i"),s=3+Math.random()*5;
+    f.style.left=(Math.random()*100).toFixed(2)+"%";
+    f.style.width=f.style.height=s.toFixed(1)+"px";
+    f.style.animationDuration=(9+Math.random()*13).toFixed(1)+"s";
+    f.style.animationDelay=(-Math.random()*18).toFixed(1)+"s";
+    f.style.opacity=(.3+Math.random()*.5).toFixed(2);
+    box.appendChild(f);
+  }
+})();
+
+/* ---------- tiendas ---------- */
+var SHOPS=[
+ {n:"Amazon",u:function(q){return"https://www.amazon.com.mx/s?k="+encodeURIComponent(q)}},
+ {n:"Mercado Libre",u:function(q){return"https://listado.mercadolibre.com.mx/"+encodeURIComponent(slug(q)||"regalos")}},
+ {n:"Liverpool",u:function(q){return"https://www.liverpool.com.mx/tienda?s="+encodeURIComponent(q)}}
+];
+function shopLinks(q,extra){
+  var box=el("div","shops");
+  if(extra&&/^https:\/\//.test(extra)){var a=el("a","own","Enlace que puso ↗");a.href=extra;a.target="_blank";a.rel="noopener noreferrer";box.appendChild(a)}
+  SHOPS.forEach(function(s){var a=el("a",null,"Buscar en "+s.n);a.href=s.u(q);a.target="_blank";a.rel="noopener noreferrer";box.appendChild(a)});
+  return box;
+}
+
+/* ---------- catalogo ---------- */
+var CATS=[
+ {ic:"🎧",t:"Tecnología y gadgets",d:"Práctico, siempre se usa.",items:[["Audífonos bluetooth",2],["Cargador inalámbrico",1],["Bocina portátil",2],["Lámpara de escritorio LED",2],["Power bank 10000 mAh",1],["Aro de luz para celular",1]]},
+ {ic:"☕",t:"Café, cocina y antojos",d:"Para quien vive en la cocina.",items:[["Prensa francesa",1],["Termo para café",1],["Tabla de madera para quesos",2],["Set de especias gourmet",1],["Cafetera de cápsulas",3],["Set de tazas artesanales",2]]},
+ {ic:"🧖",t:"Cuidado personal",d:"Regalo seguro y bien recibido.",items:[["Set de skincare",2],["Difusor de aromas",2],["Bata de baño",2],["Set de mascarillas faciales",1],["Perfume o colonia",3],["Secadora o plancha para cabello",3]]},
+ {ic:"🕯️",t:"Hogar acogedor",d:"Lo que hace la casa más bonita.",items:[["Cobija de peluche",2],["Velas aromáticas",1],["Maceta con suculenta",1],["Portarretratos",1],["Cuadro o póster decorativo",2],["Serie de luces cálidas",1]]},
+ {ic:"🎨",t:"Creativos y manualidades",d:"Para los que hacen cosas con las manos.",items:[["Libreta de hoja punteada",1],["Set de plumas de colores",1],["Acuarelas y pinceles",2],["Kit de bordado",1],["Set de cerámica para pintar",2],["Cámara instantánea",3]]},
+ {ic:"🎲",t:"Juegos y diversión",d:"Para usar el mismo día del intercambio.",items:[["Juego de mesa familiar",2],["Rompecabezas de 1000 piezas",1],["Cartas UNO o Lotería",1],["Set de dardos",2],["Consola portátil retro",3],["Juego de mesa de estrategia",3]]},
+ {ic:"🏃",t:"Deporte y aire libre",d:"Para los activos del grupo.",items:[["Termo deportivo",1],["Tapete de yoga",2],["Bandas de resistencia",1],["Mochila de día",2],["Gorra o visera",1],["Reloj deportivo",3]]},
+ {ic:"🍫",t:"Comestibles y bebidas",d:"Nunca sobra, siempre se acaba.",items:[["Canasta de dulces",1],["Caja de chocolates",1],["Café de especialidad en grano",2],["Botella de vino",2],["Mezcal artesanal",3],["Set de tés e infusiones",1]]},
+ {ic:"✨",t:"Detalles personalizados",d:"Lo que se siente hecho para esa persona.",items:[["Taza personalizada",1],["Llavero grabado",1],["Calcetines divertidos",1],["Álbum de fotos impreso",2],["Joyería con inicial",2],["Retrato ilustrado por encargo",3]]}
+];
+var TIERLBL={1:"menos de $300",2:"$300 – $700",3:"más de $700"};
+function renderCats(tier){
+  var box=$("#cats");box.textContent="";
+  CATS.forEach(function(c){
+    var items=c.items.filter(function(i){return tier==="all"||String(i[1])===tier});
+    if(!items.length)return;
+    var card=el("div","cat"),h=el("h3");h.appendChild(el("span","ic",c.ic));h.appendChild(el("span",null,c.t));
+    card.appendChild(h);card.appendChild(el("p",null,c.d));
+    var list=el("div","items");
+    items.forEach(function(i){
+      var row=el("div","item"),left=el("div");
+      left.appendChild(el("span","nm",i[0]));left.appendChild(el("span","pr",TIERLBL[i[1]]));
+      row.appendChild(left);
+      var lk=el("div","lk");
+      SHOPS.forEach(function(s){var a=el("a",null,s.n);a.href=s.u(i[0]);a.target="_blank";a.rel="noopener noreferrer";lk.appendChild(a)});
+      row.appendChild(lk);list.appendChild(row);
+    });
+    card.appendChild(list);box.appendChild(card);
+  });
+  if(!box.children.length)box.appendChild(el("p","muted","No hay ideas en ese rango."));
+}
+renderCats("all");
+$("#filters").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-tier]");if(!b)return;
+  [].forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",String(x===b))});
+  renderCats(b.dataset.tier);
+});
+
+/* ---------- pestañas ---------- */
+var TABS=[["#t1","#p1"],["#t2","#p2"],["#t3","#p3"]];
+TABS.forEach(function(p){
+  $(p[0]).addEventListener("click",function(){
+    TABS.forEach(function(q){
+      var sel=q[0]===p[0];
+      $(q[0]).setAttribute("aria-selected",String(sel));
+      $(q[1]).hidden=!sel;
+    });
+    if(!DEMO)history.replaceState(null,"",p[1].replace("#p","#paso-"));
+  });
+});
+(function(){var m=/^#paso-([123])$/.exec(location.hash||"");if(m)$("#t"+m[1]).click()})();
+$("#t2").addEventListener("click",function(){if(window.__recargar)window.__recargar()});
+
+/* ---------- filas de ideas ---------- */
+var MAXI=8;
+function ideaRow(texto,link){
+  var r=el("div","idea-row");
+  var a=el("input");a.placeholder="Ej. Termo para café, color verde";a.value=texto||"";a.setAttribute("aria-label","Idea de regalo");
+  var b=el("input");b.placeholder="Enlace (opcional)";b.value=link||"";b.type="url";b.setAttribute("aria-label","Enlace opcional");
+  var x=el("button",null,"×");x.type="button";x.title="Quitar";x.setAttribute("aria-label","Quitar idea");
+  x.addEventListener("click",function(){
+    if($("#ideas").children.length>1)r.remove();else{a.value="";b.value=""}
+    $("#add-idea").disabled=$("#ideas").children.length>=MAXI;
+  });
+  r.appendChild(a);r.appendChild(b);r.appendChild(x);return r;
+}
+function setIdeas(arr){
+  var box=$("#ideas");box.textContent="";
+  (arr&&arr.length?arr:[{}]).slice(0,MAXI).forEach(function(i){box.appendChild(ideaRow(i.texto,i.link))});
+  $("#add-idea").disabled=box.children.length>=MAXI;
+}
+setIdeas(null);
+$("#add-idea").addEventListener("click",function(){
+  var box=$("#ideas");if(box.children.length>=MAXI){this.disabled=true;return}
+  box.appendChild(ideaRow());if(box.children.length>=MAXI)this.disabled=true;
+});
+function readIdeas(){
+  return [].map.call($("#ideas").children,function(r){
+    var i=r.querySelectorAll("input");
+    return {texto:i[0].value.trim(),link:/^https?:\/\//.test(i[1].value.trim())?i[1].value.trim():""}
+  }).filter(function(i){return i.texto});
+}
+
+/* ---------- estado ---------- */
+var dbh=null,lists=[],META={};
+function banner(kind,txt){var b=$("#banner");b.className="banner show "+kind;b.textContent=txt}
+function hideBanner(){$("#banner").className="banner"}
+function findPerson(id){for(var i=0;i<lists.length;i++)if(lists[i].id===id)return lists[i];return null}
+
+function normSnap(snap){
+  if(!snap)return[];
+  var docs=snap.docs||snap;
+  if(!Array.isArray(docs)){
+    if(docs&&typeof docs.forEach==="function"){var out=[];docs.forEach(function(d){out.push(d)});docs=out}
+    else docs=[];
+  }
+  return docs.map(function(d){
+    var data=(d&&typeof d.data==="function")?d.data():(d&&d.data?d.data:d);
+    data=data||{};
+    var ids=data.ideas;
+    if(ids&&!Array.isArray(ids)&&typeof ids==="object")ids=Object.keys(ids).sort().map(function(k){return ids[k]});
+    if(!Array.isArray(ids))ids=[];
+    ids=ids.filter(function(i){return i&&i.texto});
+    return {id:(d&&d.id)||data.slug||slug(data.nombre),nombre:data.nombre||"",ideas:ids,
+      talla:data.talla||"",colores:data.colores||"",evitar:data.evitar||"",notas:data.notas||"",actualizado:data.actualizado||0}
+  }).filter(function(d){return d.nombre&&d.id});
+}
+async function getDoc(path){
+  try{var s=await dbh.doc(path).get();if(!s)return null;var d=(typeof s.data==="function")?s.data():s.data;return d||null}catch(e){return null}
+}
+function sorted(){return lists.slice().sort(function(a,b){return a.nombre.localeCompare(b.nombre,"es")})}
+
+function paintRegistrados(){
+  var box=$("#registrados");box.textContent="";
+  if(!lists.length){box.appendChild(el("span","muted",dbh?"Nadie todavía. Sé el primero.":"—"));return}
+  sorted().forEach(function(p){box.appendChild(el("span",null,p.nombre))});
+}
+
+/* ---------- barra del evento ---------- */
+function paintEvt(){
+  var box=$("#evt");box.textContent="";
+  var any=false;
+  [["Presupuesto",META.presupuesto],["Fecha",META.fecha],["Lugar",META.lugar]].forEach(function(i){
+    if(i[1]){any=true;box.appendChild(el("span",null,i[0]+": "+i[1]))}
+  });
+  if(!any)box.appendChild(el("span",null,"Presupuesto y fecha sin definir"));
+  if(!dbh)return;
+  var b=el("button",null,any?"Editar":"Definir presupuesto y fecha");b.type="button";
+  b.addEventListener("click",function(){editEvt(box)});
+  box.appendChild(b);
+}
+function editEvt(box){
+  box.textContent="";
+  var form=el("div");form.style.cssText="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center";
+  function f(ph,val){var i=el("input");i.placeholder=ph;i.value=val||"";i.style.cssText="width:170px;color:#241a12;background:#fffdf9";return i}
+  var a=f("$500",META.presupuesto),b2=f("24 de diciembre",META.fecha),c=f("Casa de la abuela",META.lugar);
+  var ok=el("button",null,"Guardar");ok.type="button";
+  ok.addEventListener("click",async function(){
+    ok.disabled=true;ok.textContent="Guardando…";
+    var next={presupuesto:a.value.trim(),fecha:b2.value.trim(),lugar:c.value.trim()};
+    try{await dbh.doc("meta/evento").set(next);META=next}catch(e){}
+    paintEvt();
+  });
+  var no=el("button",null,"Cancelar");no.type="button";no.addEventListener("click",paintEvt);
+  [a,b2,c,ok,no].forEach(function(x){form.appendChild(x)});
+  box.appendChild(form);
+}
+paintEvt();
+
+/* ---------- guardar / cargar ---------- */
+function formData(){
+  return {nombre:$("#f-nombre").value.trim(),ideas:readIdeas(),talla:$("#f-talla").value.trim(),
+    colores:$("#f-colores").value.trim(),evitar:$("#f-evitar").value.trim(),notas:$("#f-notas").value.trim()};
+}
+function fillForm(d){
+  $("#f-nombre").value=d.nombre||"";setIdeas(d.ideas);
+  $("#f-talla").value=d.talla||"";$("#f-colores").value=d.colores||"";
+  $("#f-evitar").value=d.evitar||"";$("#f-notas").value=d.notas||"";
+}
+function msg(t,bad){var m=$("#save-msg");m.textContent=t;m.style.color=bad?"var(--berry)":"var(--pine)"}
+
+$("#save").addEventListener("click",async function(){
+  var d=formData();
+  if(!d.nombre){msg("Escribe tu nombre primero.",1);$("#f-nombre").focus();return}
+  if(!d.ideas.length){msg("Escribe al menos una idea de regalo.",1);return}
+  if(!dbh){msg("Sin conexión con la lista: usa el botón de copiar.",1);return}
+  var btn=this;btn.disabled=true;var old=btn.textContent;btn.textContent="Guardando…";msg("");
+  try{
+    d.slug=slug(d.nombre);d.actualizado=Date.now();
+    store(lsKey("nombre"),d.nombre);
+    await dbh.doc("wishlists/"+d.slug).set(d);
+    msg("Listo, tus sugerencias quedaron guardadas ✓");
+    refresh();
+    if(window.__recargar)window.__recargar();
+  }catch(e){msg("No se pudo guardar. Revisa tu conexión y vuelve a intentar.",1)}
+  btn.disabled=false;btn.textContent=old;
+});
+
+$("#load").addEventListener("click",async function(){
+  var n=$("#f-nombre").value.trim()||store(lsKey("nombre"))||"";
+  if(!n){msg("Escribe tu nombre y vuelve a tocar el botón.",1);return}
+  var found=findPerson(slug(n));
+  if(!found&&dbh)found=await getDoc("wishlists/"+slug(n));
+  if(!found){msg("Todavía no hay nada guardado con ese nombre.",1);return}
+  fillForm(found);msg("Cargadas. Cámbialas y vuelve a guardar.");
+});
+
+/* ---------- paso 2: elegir una sola vez ---------- */
+function savedPick(){try{return JSON.parse(store(lsKey("toco"))||"null")}catch(e){return null}}
+function personCard(p){
+  var c=el("div","giftcard"),h=el("header");
+  h.appendChild(el("div","k","Te toca regalarle a"));
+  h.appendChild(el("h3",null,p.nombre));
+  c.appendChild(h);
+  var b=el("div","body");
+  if(p.ideas&&p.ideas.length){
+    var ul=el("ul","ideas-list");
+    p.ideas.forEach(function(i){
+      var li=el("li");li.appendChild(el("div","txt",i.texto));
+      li.appendChild(shopLinks(i.texto,i.link));ul.appendChild(li);
+    });
+    b.appendChild(ul);
+  }else b.appendChild(el("p","muted","No escribió ideas concretas. Échale un ojo al paso 3."));
+  var g=el("div","meta-grid");
+  [["Tallas",p.talla],["Colores y estilos",p.colores],["Mejor no regalar",p.evitar],["Notas",p.notas]].forEach(function(x){
+    if(!x[1])return;var d=el("div");d.appendChild(el("b",null,x[0]));d.appendChild(el("span",null,x[1]));g.appendChild(d);
+  });
+  if(g.children.length)b.appendChild(g);
+  if(p.actualizado){
+    var f=new Date(p.actualizado);
+    b.appendChild(el("p","note","Actualizado el "+f.toLocaleDateString("es-MX",{day:"numeric",month:"long"})+" a las "+f.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})));
+  }
+  c.appendChild(b);return c;
+}
+function undoBtn(){
+  var b=el("button","undo","Me equivoqué de persona");b.type="button";
+  b.addEventListener("click",function(){
+    if(b.dataset.armed){store(lsKey("toco"),null);renderPick();return}
+    b.dataset.armed="1";b.textContent="Toca otra vez para borrar tu elección y volver a la lista";
+    setTimeout(function(){if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.textContent="Me equivoqué de persona"}},6000);
+  });
+  return b;
+}
+function askConfirm(p){
+  var area=$("#pick-area");area.textContent="";
+  var box=el("div","confirm");
+  box.appendChild(el("div",null,"🎁")).style.fontSize="34px";
+  box.appendChild(el("h3",null,p.nombre));
+  box.appendChild(el("p",null,"¿Es esta la persona que te tocó en el sorteo? Solo vas a poder abrir una lista: si confirmas a alguien equivocado, ya no podrás ver la de la persona correcta."));
+  var btns=el("div","btns");
+  var si=el("button","primary","Sí, me tocó "+p.nombre);si.type="button";
+  si.addEventListener("click",function(){store(lsKey("toco"),JSON.stringify({id:p.id,nombre:p.nombre}));renderPick()});
+  var no=el("button","ghost","No, volver a la lista");no.type="button";
+  no.addEventListener("click",renderPick);
+  btns.appendChild(si);btns.appendChild(no);box.appendChild(btns);
+  area.appendChild(box);
+}
+function renderPick(){
+  var area=$("#pick-area");if(!area)return;area.textContent="";
+  var pick=savedPick();
+  if(pick&&pick.id){
+    var p=findPerson(pick.id);
+    if(p){area.appendChild(personCard(p));area.appendChild(undoBtn());return}
+    var e=el("div","empty");
+    e.appendChild(el("p",null,"Elegiste a "+(pick.nombre||"esa persona")+", pero sus sugerencias no aparecen por ahora."));
+    e.appendChild(el("p","muted","Puede ser que todavía no las escriba o que la lista aún esté cargando. Vuelve a entrar más tarde."));
+    area.appendChild(e);area.appendChild(undoBtn());return;
+  }
+  if(!dbh){
+    var n=el("div","empty");
+    n.appendChild(el("p",null,"No se pudo conectar con la lista de participantes."));
+    n.appendChild(el("p","muted","Revisa tu conexión y vuelve a cargar la página."));
+    area.appendChild(n);return;
+  }
+  if(!lists.length){
+    var v=el("div","empty");
+    v.appendChild(el("p",null,"Todavía nadie ha escrito sus sugerencias."));
+    v.appendChild(el("p","muted","En cuanto alguien las guarde en el paso 1, su nombre va a aparecer aquí."));
+    area.appendChild(v);return;
+  }
+  var av=el("div","aviso");
+  av.appendChild(el("div","ic","⚠️"));
+  var txt=el("div");
+  txt.appendChild(el("b",null,"Asegúrate de elegir bien"));
+  txt.appendChild(el("p",null,"Abre únicamente el nombre que te salió a ti en el sorteo. Es una sola oportunidad: al confirmar, esa lista queda abierta y ya no podrás ver la de nadie más. Y no le digas a nadie quién te tocó."));
+  av.appendChild(txt);area.appendChild(av);
+
+  var yo=slug(store(lsKey("nombre"))||"");
+  var grid=el("div","names");
+  sorted().forEach(function(p){
+    if(p.id===yo){
+      var m=el("button","yo",p.nombre+" (tú)");m.type="button";m.disabled=true;grid.appendChild(m);return;
+    }
+    var b=el("button",null,p.nombre);b.type="button";
+    b.addEventListener("click",function(){askConfirm(p)});
+    grid.appendChild(b);
+  });
+  area.appendChild(grid);
+  area.appendChild(el("p","note","¿No está quien te tocó? Todavía no escribe sus sugerencias: vuelve más tarde y aparecerá aquí."));
+}
+
+/* ---------- respaldo sin conexión ---------- */
+function addCopyFallback(){
+  if($("#copybtn"))return;
+  var b=el("button","ghost","Copiar mis sugerencias para enviarlas");b.id="copybtn";b.type="button";
+  b.addEventListener("click",async function(){
+    var d=formData();
+    if(!d.nombre||!d.ideas.length){msg("Escribe tu nombre y al menos una idea.",1);return}
+    var t="Mis sugerencias para el intercambio ("+d.nombre+"):\n"+
+      d.ideas.map(function(i,n){return (n+1)+". "+i.texto+(i.link?" — "+i.link:"")}).join("\n")+
+      (d.talla?"\nTallas: "+d.talla:"")+(d.colores?"\nColores: "+d.colores:"")+
+      (d.evitar?"\nMejor no: "+d.evitar:"")+(d.notas?"\nNotas: "+d.notas:"");
+    try{await navigator.clipboard.writeText(t);msg("Copiado. Pégalo en el grupo de WhatsApp ✓")}
+    catch(e){msg("No se pudo copiar. Selecciona el texto a mano.",1)}
+  });
+  $(".actions").appendChild(b);
+}
+
+/* ---------- Firebase Realtime Database (REST, sin SDK) ---------- */
+function rtdb(base){
+  var root=String(base).replace(/\/+$/,"");
+  function url(p){return root+"/"+p+".json"}
+  function pide(p,opts){
+    return fetch(url(p),opts).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      return r.json();
+    });
+  }
+  function docApi(p){return{
+    get:function(){return pide(p).then(function(j){return{data:function(){return j}}})},
+    set:function(o){return pide(p,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)})}
+  }}
+  return {
+    doc:docApi,
+    collection:function(c){return{
+      doc:function(id){return docApi(c+"/"+id)},
+      get:function(){return pide(c).then(function(j){
+        j=j||{};
+        return {docs:Object.keys(j).map(function(k){return{id:k,data:function(){return j[k]}}})}
+      })}
+    }}
+  };
+}
+
+/* ---------- conexión ---------- */
+var confirming=false,settled=false;
+var _askConfirm=askConfirm;
+askConfirm=function(p){confirming=true;_askConfirm(p)};
+var _renderPick=renderPick;
+renderPick=function(){confirming=false;_renderPick()};
+function refresh(){paintRegistrados();if(!confirming)renderPick()}
+
+var timer=setTimeout(function(){
+  if(settled)return;settled=true;
+  banner("warn","La lista está tardando en cargar. Mientras tanto puedes copiar tus sugerencias y mandarlas por WhatsApp; recarga la página para volver a intentar.");
+  addCopyFallback();refresh();
+},10000);
+
+(async function(){
+  var db=null;
+  if(DEMO)db=demoDb();
+  else if(window.RIFA_DB)db=rtdb(window.RIFA_DB);
+  if(settled&&!db)return;
+  clearTimeout(timer);settled=true;
+  if(!db){
+    banner("bad","Falta conectar la base de datos de la página (archivo config.js). Mientras tanto puedes copiar tus sugerencias y mandarlas al grupo.");
+    addCopyFallback();refresh();paintEvt();return;
+  }
+  dbh=db;
+  if(DEMO)banner("demo","Modo demo: los participantes son de prueba y nada de lo que hagas aquí se guarda. Quita #demo del enlace para usar la página de verdad.");
+  else hideBanner();
+  paintEvt();
+  var pre=store(lsKey("nombre"));if(pre&&!$("#f-nombre").value)$("#f-nombre").value=pre;
+  try{var m=await getDoc("meta/evento");if(m){META=m;paintEvt()}}catch(e){}
+  window.__recargar=fallbackGet;
+  async function fallbackGet(){
+    try{var s=await dbh.collection("wishlists").get();lists=normSnap(s);refresh()}
+    catch(e){banner("bad","No se pudo leer la lista de participantes. Recarga la página.");refresh()}
+  }
+  var subscribed=false;
+  try{
+    if(dbh.collection("wishlists").onSnapshot){
+      dbh.collection("wishlists").onSnapshot(function(snap){lists=normSnap(snap);refresh()},function(){fallbackGet()});
+      subscribed=true;
+    }
+  }catch(e){subscribed=false}
+  if(!subscribed)fallbackGet();
+})();
+})();
+</script>
+</body>
+</html>

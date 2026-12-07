@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "wishlists": {
+      ".read": true,
+      "$persona": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['nombre'])"
+      }
+    },
+    "meta": {
+      ".read": true,
+      "evento": { ".write": true }
+    }
+  }
+}
