@@ -209,6 +209,11 @@ label .hint{font-weight:400;color:var(--soft)}
   .meta-grid div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14.5px}
   .meta-grid b{display:block;font:600 11.5px/1.5 Outfit;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
   .empty{text-align:center;padding:32px 18px;border:1px dashed var(--line);border-radius:16px;color:var(--soft)}
+  .tapado{text-align:center;border:1.5px dashed var(--line);border-radius:16px;padding:32px 20px;background:var(--paper2)}
+  .tapado .ic{font-size:42px;line-height:1}
+  .tapado h3{font-size:22px;margin:12px 0 6px}
+  .tapado p{color:var(--soft);font-size:14.5px;max-width:33em;margin:0 auto 20px}
+  .ocultar{display:block;margin:16px auto 0}
   .undo{display:block;margin:18px auto 0;background:none;border:none;color:var(--soft);font-size:12.5px;text-decoration:underline;opacity:.7}
   .undo:hover{opacity:1;color:var(--berry)}
   </style>
@@ -241,12 +246,12 @@ label .hint{font-weight:400;color:var(--soft)}
   <section class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
     <span class="step">Paso 3</span>
     <h2>Ideas de regalo que se encuentran en línea</h2>
-    <p class="lead">Si la persona que te tocó no escribió nada o quieres algo extra, aquí hay ideas por categoría. Cada una abre una búsqueda en tiendas mexicanas; los precios son aproximados.</p>
+    <p class="lead">El presupuesto del intercambio es de $500, así que todas las ideas de aquí cuestan menos de eso. Cada una abre una búsqueda en tiendas mexicanas; los precios son aproximados.</p>
     <div class="filters" id="filters">
       <button aria-pressed="true" data-tier="all">Todos</button>
-      <button aria-pressed="false" data-tier="1">Menos de $300</button>
-      <button aria-pressed="false" data-tier="2">$300 – $700</button>
-      <button aria-pressed="false" data-tier="3">Más de $700</button>
+      <button aria-pressed="false" data-tier="1">Menos de $200</button>
+      <button aria-pressed="false" data-tier="2">$200 – $350</button>
+      <button aria-pressed="false" data-tier="3">$350 – $500</button>
     </div>
     <div class="cats" id="cats"></div>
   </section>
@@ -376,17 +381,17 @@ function shopLinks(q,extra){
 
 /* ---------- catalogo ---------- */
 var CATS=[
- {ic:"🎧",t:"Tecnología y gadgets",d:"Práctico, siempre se usa.",items:[["Audífonos bluetooth",2],["Cargador inalámbrico",1],["Bocina portátil",2],["Lámpara de escritorio LED",2],["Power bank 10000 mAh",1],["Aro de luz para celular",1]]},
- {ic:"☕",t:"Café, cocina y antojos",d:"Para quien vive en la cocina.",items:[["Prensa francesa",1],["Termo para café",1],["Tabla de madera para quesos",2],["Set de especias gourmet",1],["Cafetera de cápsulas",3],["Set de tazas artesanales",2]]},
- {ic:"🧖",t:"Cuidado personal",d:"Regalo seguro y bien recibido.",items:[["Set de skincare",2],["Difusor de aromas",2],["Bata de baño",2],["Set de mascarillas faciales",1],["Perfume o colonia",3],["Secadora o plancha para cabello",3]]},
- {ic:"🕯️",t:"Hogar acogedor",d:"Lo que hace la casa más bonita.",items:[["Cobija de peluche",2],["Velas aromáticas",1],["Maceta con suculenta",1],["Portarretratos",1],["Cuadro o póster decorativo",2],["Serie de luces cálidas",1]]},
- {ic:"🎨",t:"Creativos y manualidades",d:"Para los que hacen cosas con las manos.",items:[["Libreta de hoja punteada",1],["Set de plumas de colores",1],["Acuarelas y pinceles",2],["Kit de bordado",1],["Set de cerámica para pintar",2],["Cámara instantánea",3]]},
- {ic:"🎲",t:"Juegos y diversión",d:"Para usar el mismo día del intercambio.",items:[["Juego de mesa familiar",2],["Rompecabezas de 1000 piezas",1],["Cartas UNO o Lotería",1],["Set de dardos",2],["Consola portátil retro",3],["Juego de mesa de estrategia",3]]},
- {ic:"🏃",t:"Deporte y aire libre",d:"Para los activos del grupo.",items:[["Termo deportivo",1],["Tapete de yoga",2],["Bandas de resistencia",1],["Mochila de día",2],["Gorra o visera",1],["Reloj deportivo",3]]},
- {ic:"🍫",t:"Comestibles y bebidas",d:"Nunca sobra, siempre se acaba.",items:[["Canasta de dulces",1],["Caja de chocolates",1],["Café de especialidad en grano",2],["Botella de vino",2],["Mezcal artesanal",3],["Set de tés e infusiones",1]]},
- {ic:"✨",t:"Detalles personalizados",d:"Lo que se siente hecho para esa persona.",items:[["Taza personalizada",1],["Llavero grabado",1],["Calcetines divertidos",1],["Álbum de fotos impreso",2],["Joyería con inicial",2],["Retrato ilustrado por encargo",3]]}
+ {ic:"🎧",t:"Tecnología y gadgets",d:"Práctico, siempre se usa.",items:[["Audífonos bluetooth",3],["Cargador inalámbrico",2],["Power bank 10000 mAh",3],["Lámpara de escritorio LED",2],["Aro de luz para celular",1],["Soporte para celular",1]]},
+ {ic:"☕",t:"Café, cocina y antojos",d:"Para quien vive en la cocina.",items:[["Prensa francesa",2],["Termo para café",2],["Tabla de madera para quesos",3],["Set de especias gourmet",1],["Taza térmica",2],["Molinillo de café manual",3]]},
+ {ic:"🧖",t:"Cuidado personal",d:"Regalo seguro y bien recibido.",items:[["Set de skincare",3],["Difusor de aromas",3],["Set de mascarillas faciales",1],["Crema corporal",1],["Set de brochas de maquillaje",2],["Cepillo y accesorios para el cabello",2]]},
+ {ic:"🕯️",t:"Hogar acogedor",d:"Lo que hace la casa más bonita.",items:[["Cobija de peluche",3],["Velas aromáticas",1],["Maceta con suculenta",1],["Portarretratos",1],["Serie de luces cálidas",2],["Cojín decorativo",2]]},
+ {ic:"🎨",t:"Creativos y manualidades",d:"Para los que hacen cosas con las manos.",items:[["Libreta de hoja punteada",1],["Set de plumas de colores",1],["Acuarelas y pinceles",2],["Kit de bordado",2],["Set de cerámica para pintar",2],["Plumones de caligrafía",2]]},
+ {ic:"🎲",t:"Juegos y diversión",d:"Para usar el mismo día del intercambio.",items:[["Juego de mesa familiar",3],["Rompecabezas de 1000 piezas",2],["Cartas UNO o Lotería",1],["Dominó",2],["Jenga",2],["Set de dardos",2]]},
+ {ic:"🏃",t:"Deporte y aire libre",d:"Para los activos del grupo.",items:[["Termo deportivo",2],["Tapete de yoga",3],["Bandas de resistencia",1],["Cuerda para saltar",1],["Gorra o visera",1],["Guantes de gimnasio",2]]},
+ {ic:"🍫",t:"Comestibles y bebidas",d:"Nunca sobra, siempre se acaba.",items:[["Canasta de dulces",2],["Caja de chocolates",2],["Café de especialidad en grano",3],["Botella de vino",3],["Set de tés e infusiones",2],["Chocolate de mesa artesanal",1]]},
+ {ic:"✨",t:"Detalles personalizados",d:"Lo que se siente hecho para esa persona.",items:[["Taza personalizada",1],["Llavero grabado",1],["Calcetines divertidos",1],["Álbum de fotos impreso",3],["Joyería con inicial",3],["Bolsa de tela estampada",2]]}
 ];
-var TIERLBL={1:"menos de $300",2:"$300 – $700",3:"más de $700"};
+var TIERLBL={1:"menos de $200",2:"$200 – $350",3:"$350 – $500"};
 function renderCats(tier){
   var box=$("#cats");box.textContent="";
   CATS.forEach(function(c){
@@ -460,7 +465,8 @@ function readIdeas(){
 }
 
 /* ---------- estado ---------- */
-var dbh=null,lists=[],META={};
+var dbh=null,lists=[],mostrando=false;
+var META={presupuesto:"$500",fecha:"24 de diciembre",lugar:"Casa de Rosita"};
 function banner(kind,txt){var b=$("#banner");b.className="banner show "+kind;b.textContent=txt}
 function hideBanner(){$("#banner").className="banner"}
 function findPerson(id){for(var i=0;i<lists.length;i++)if(lists[i].id===id)return lists[i];return null}
@@ -494,34 +500,12 @@ function paintRegistrados(){
   sorted().forEach(function(p){box.appendChild(el("span",null,p.nombre))});
 }
 
-/* ---------- barra del evento ---------- */
+/* ---------- barra del evento (fija) ---------- */
 function paintEvt(){
   var box=$("#evt");box.textContent="";
-  var any=false;
   [["Presupuesto",META.presupuesto],["Fecha",META.fecha],["Lugar",META.lugar]].forEach(function(i){
-    if(i[1]){any=true;box.appendChild(el("span",null,i[0]+": "+i[1]))}
+    if(i[1])box.appendChild(el("span",null,i[0]+": "+i[1]))
   });
-  if(!any)box.appendChild(el("span",null,"Presupuesto y fecha sin definir"));
-  if(!dbh)return;
-  var b=el("button",null,any?"Editar":"Definir presupuesto y fecha");b.type="button";
-  b.addEventListener("click",function(){editEvt(box)});
-  box.appendChild(b);
-}
-function editEvt(box){
-  box.textContent="";
-  var form=el("div");form.style.cssText="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center";
-  function f(ph,val){var i=el("input");i.placeholder=ph;i.value=val||"";i.style.cssText="width:170px;color:#241a12;background:#fffdf9";return i}
-  var a=f("$500",META.presupuesto),b2=f("24 de diciembre",META.fecha),c=f("Casa de la abuela",META.lugar);
-  var ok=el("button",null,"Guardar");ok.type="button";
-  ok.addEventListener("click",async function(){
-    ok.disabled=true;ok.textContent="Guardando…";
-    var next={presupuesto:a.value.trim(),fecha:b2.value.trim(),lugar:c.value.trim()};
-    try{await dbh.doc("meta/evento").set(next);META=next}catch(e){}
-    paintEvt();
-  });
-  var no=el("button",null,"Cancelar");no.type="button";no.addEventListener("click",paintEvt);
-  [a,b2,c,ok,no].forEach(function(x){form.appendChild(x)});
-  box.appendChild(form);
 }
 paintEvt();
 
@@ -590,6 +574,21 @@ function personCard(p){
   }
   c.appendChild(b);return c;
 }
+function tapado(){
+  var c=el("div","tapado");
+  c.appendChild(el("div","ic","🎁"));
+  c.appendChild(el("h3",null,"Tu persona está oculta"));
+  c.appendChild(el("p",null,"Ya elegiste a quien te tocó. Lo dejamos tapado para que nadie lo vea por encima de tu hombro ni si alguien agarra tu teléfono."));
+  var b=el("button","primary","Mostrar quién me tocó");b.type="button";
+  b.addEventListener("click",function(){mostrando=true;renderPick()});
+  c.appendChild(b);
+  return c;
+}
+function ocultarBtn(){
+  var b=el("button","ghost ocultar","🙈 Ocultar otra vez");b.type="button";
+  b.addEventListener("click",function(){mostrando=false;renderPick()});
+  return b;
+}
 function undoBtn(){
   var b=el("button","undo","Me equivoqué de persona");b.type="button";
   b.addEventListener("click",function(){
@@ -607,7 +606,7 @@ function askConfirm(p){
   box.appendChild(el("p",null,"¿Es esta la persona que te tocó en el sorteo? Solo vas a poder abrir una lista: si confirmas a alguien equivocado, ya no podrás ver la de la persona correcta."));
   var btns=el("div","btns");
   var si=el("button","primary","Sí, me tocó "+p.nombre);si.type="button";
-  si.addEventListener("click",function(){store(lsKey("toco"),JSON.stringify({id:p.id,nombre:p.nombre}));renderPick()});
+  si.addEventListener("click",function(){store(lsKey("toco"),JSON.stringify({id:p.id,nombre:p.nombre}));mostrando=true;renderPick()});
   var no=el("button","ghost","No, volver a la lista");no.type="button";
   no.addEventListener("click",renderPick);
   btns.appendChild(si);btns.appendChild(no);box.appendChild(btns);
@@ -618,7 +617,13 @@ function renderPick(){
   var pick=savedPick();
   if(pick&&pick.id){
     var p=findPerson(pick.id);
-    if(p){area.appendChild(personCard(p));area.appendChild(undoBtn());return}
+    if(p){
+      if(!mostrando){area.appendChild(tapado());return}
+      area.appendChild(personCard(p));
+      area.appendChild(ocultarBtn());
+      area.appendChild(undoBtn());
+      return;
+    }
     var e=el("div","empty");
     e.appendChild(el("p",null,"Elegiste a "+(pick.nombre||"esa persona")+", pero sus sugerencias no aparecen por ahora."));
     e.appendChild(el("p","muted","Puede ser que todavía no las escriba o que la lista aún esté cargando. Vuelve a entrar más tarde."));
@@ -729,7 +734,6 @@ var timer=setTimeout(function(){
   else hideBanner();
   paintEvt();
   var pre=store(lsKey("nombre"));if(pre&&!$("#f-nombre").value)$("#f-nombre").value=pre;
-  try{var m=await getDoc("meta/evento");if(m){META=m;paintEvt()}}catch(e){}
   window.__recargar=fallbackGet;
   async function fallbackGet(){
     try{var s=await dbh.collection("wishlists").get();lists=normSnap(s);refresh()}
