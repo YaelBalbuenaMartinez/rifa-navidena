@@ -412,6 +412,17 @@ function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===n
 /* ---------- modo demo (#demo): participantes de prueba, nada se guarda ---------- */
 var DEMO=(location.hash||"")==="#demo";
 function lsKey(k){return (DEMO?"rifa:demo:":"rifa:")+k}
+/* Subir GEN borra en todos los dispositivos la elección de a quién le tocó quién */
+var GEN="2";
+(function(){
+  try{
+    if(localStorage.getItem(lsKey("gen"))!==GEN){
+      localStorage.removeItem(lsKey("toco"));
+      localStorage.removeItem(lsKey("visto"));
+      localStorage.setItem(lsKey("gen"),GEN);
+    }
+  }catch(e){}
+})();
 function demoDb(){
   var n=Date.now();
   var D={wishlists:{
@@ -747,7 +758,7 @@ function personCard(p){
   }else{
     var si=el("div","sinideas");
     si.appendChild(foto("rogando","Gatito rogando"));
-    si.appendChild(el("p","muted","No escribió ideas concretas. Échale un ojo al paso 3."));
+    si.appendChild(el("p","muted","Todavía no escribe sus sugerencias. En cuanto las escriba, aparecen aquí solas."));
     b.appendChild(si);
   }
   var g=el("div","meta-grid");
