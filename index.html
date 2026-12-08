@@ -52,7 +52,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 .hero h1 em{font-style:italic;color:var(--gold2)}
 .hero .sub{margin:12px auto 0;max-width:31em;opacity:.88;font-size:15.5px}
 .evt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0 0}
-.evt .cuenta{background:rgba(232,196,104,.22);border-color:rgba(232,196,104,.5);font-weight:600}
+.evt .cuenta{background:rgba(232,196,104,.22);border-color:rgba(232,196,104,.5);font-weight:600;font-variant-numeric:tabular-nums}
 .evt span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:13.5px;backdrop-filter:blur(2px)}
 .evt button{background:none;border:1px dashed rgba(255,255,255,.45);color:inherit;border-radius:999px;padding:6px 14px;font-size:13px;opacity:.85}
 .evt button:hover{opacity:1}
@@ -129,7 +129,12 @@ label .hint{font-weight:400;color:var(--soft)}
 .wa:hover{background:#1a8549}
 .who h3{font-size:15px;font-family:Outfit;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:7px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips span{display:inline-flex;align-items:center;gap:7px;background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:3px 13px 3px 3px;font-size:13.5px;overflow-wrap:anywhere;max-width:100%}
+.chips span{display:inline-flex;align-items:center;gap:7px;background:var(--paper2);border:1.5px solid var(--line);border-radius:999px;padding:3px 11px 3px 3px;font-size:13.5px;overflow-wrap:anywhere;max-width:100%}
+.chips .ok{border-color:var(--pine2)}
+.chips .falta{border-color:var(--berry)}
+.marca{font-size:14px;line-height:1}
+.ok .marca{color:var(--pine2)}
+.falta .marca{color:var(--berry)}
 .chip-av{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold2);flex:none}
 </style>
 
@@ -147,8 +152,8 @@ label .hint{font-weight:400;color:var(--soft)}
     <h2>Escribe lo que te gustaría recibir</h2>
     <p class="lead">Tus sugerencias las verá únicamente la persona que te tocó. Entre más concreto, mejor: talla, color, sabor, marca, un enlace.</p>
 
-    <label for="f-nombre">Tu nombre <span class="hint">· tal como lo conocen en el grupo. Si luego lo cambias, se actualiza tu misma ficha</span></label>
-    <input id="f-nombre" autocomplete="name" placeholder="Ej. María Fernanda">
+    <label for="f-nombre">Tu nombre <span class="hint">· elígete de la lista del grupo</span></label>
+    <select id="f-nombre"><option value="">— Elige tu nombre —</option></select>
 
     <label>Tus ideas de regalo <span class="hint">· de 1 a 8, la primera es la que más quieres</span></label>
     <div id="ideas"></div>
@@ -196,7 +201,13 @@ label .hint{font-weight:400;color:var(--soft)}
   .aviso b{display:block;font-size:15px;margin-bottom:3px}
   .aviso p{margin:0;font-size:14px;color:var(--soft)}
   .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
-  .names button{display:flex;align-items:center;gap:11px;text-align:left;overflow-wrap:anywhere;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15.5px;font-weight:500;color:var(--ink);transition:transform .12s,border-color .12s,background .12s}
+  .names button{display:flex;align-items:center;gap:11px;text-align:left;overflow-wrap:anywhere;background:var(--paper2);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15.5px;font-weight:500;color:var(--ink);transition:transform .12s,border-color .12s,background .12s}
+  .names button span{flex:1}
+  .names button .marca{font-size:18px;flex:none}
+  .names button.ok{border-color:var(--pine2)}
+  .names button.ok .marca{color:var(--pine2)}
+  .names button.falta{border-color:var(--berry)}
+  .names button.falta .marca{color:var(--berry)}
   .names button .av{width:40px;height:40px;flex:none;border-width:2px}
   .names button:hover{transform:translateY(-2px);border-color:var(--pine);background:var(--card)}
   .names .yo{opacity:.5;cursor:default;font-style:italic}
@@ -347,10 +358,24 @@ label .hint{font-weight:400;color:var(--soft)}
 "use strict";
 var $=function(s){return document.querySelector(s)};
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+var PARTICIPANTES=[
+ {id:"yael",nombre:"Yael"},
+ {id:"alexia",nombre:"Alexia"},
+ {id:"anna",nombre:"Anna"},
+ {id:"rosa-anna",nombre:"Rosa Anna"},
+ {id:"cesar",nombre:"Cesar"},
+ {id:"axl",nombre:"Axl"},
+ {id:"angel",nombre:"Angel"},
+ {id:"angelica",nombre:"Angelica"}
+];
+function participante(id){for(var i=0;i<PARTICIPANTES.length;i++)if(PARTICIPANTES[i].id===id)return PARTICIPANTES[i];return null}
 var POOL=["navideno","espiando","senalando","sorprendido","feliz","esperando","rogando"];
 var avatarMap={};
 function hashId(id){var h=0,t=String(id||"");for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h}
-function avatarDe(id){return avatarMap[id]||POOL[hashId(id)%POOL.length]}
+function avatarDe(id){
+  for(var i=0;i<PARTICIPANTES.length;i++)if(PARTICIPANTES[i].id===id)return POOL[i%POOL.length];
+  return POOL[hashId(id)%POOL.length];
+}
 function calcAvatares(){
   avatarMap={};var usados={},n=0;
   sorted().forEach(function(p){
@@ -515,6 +540,22 @@ function setIdeas(arr){
   $("#add-idea").disabled=box.children.length>=MAXI;
 }
 setIdeas(null);
+(function(){
+  var sel=$("#f-nombre");
+  PARTICIPANTES.forEach(function(p){
+    var o=document.createElement("option");o.value=p.id;o.textContent=p.nombre;sel.appendChild(o);
+  });
+  var guardado=store(lsKey("docid"));
+  if(guardado&&participante(guardado))sel.value=guardado;
+  sel.addEventListener("change",function(){
+    store(lsKey("docid"),sel.value||null);
+    msg("");
+    if(!sel.value)return;
+    var ya=findPerson(sel.value);
+    if(ya){fillForm(ya);msg("Ya tenías sugerencias guardadas: aquí están.")}
+    else{limpiaForm()}
+  });
+})();
 extras();
 $("#add-idea").addEventListener("click",function(){
   var box=$("#ideas");if(box.children.length>=MAXI){this.disabled=true;return}
@@ -558,17 +599,21 @@ async function getDoc(path){
 }
 function sorted(){return lists.slice().sort(function(a,b){return a.nombre.localeCompare(b.nombre,"es")})}
 
+function yaEscribio(id){var p=findPerson(id);return !!(p&&p.ideas&&p.ideas.length)}
 function paintRegistrados(){
   var box=$("#registrados");box.textContent="";
-  if(!lists.length){box.appendChild(el("span","muted",dbh?"Nadie todavía. Sé el primero.":"—"));return}
-  sorted().forEach(function(p){
-    var sp=el("span");
+  var listos=0;
+  PARTICIPANTES.forEach(function(p){
+    var ok=yaEscribio(p.id);if(ok)listos++;
+    var sp=el("span",ok?"ok":"falta");
     sp.appendChild(foto(avatarDe(p.id),"","chip-av"));
     sp.appendChild(document.createTextNode(p.nombre));
+    sp.appendChild(el("b","marca",ok?"✓":"✗"));
+    sp.title=ok?"Ya escribió sus sugerencias":"Todavía no escribe sus sugerencias";
     box.appendChild(sp);
   });
   var h=$("#who-h");
-  if(h)h.textContent="🎄 Ya escribieron sus sugerencias ("+lists.length+")";
+  if(h)h.textContent="🎄 Ya escribieron sus sugerencias ("+listos+" de "+PARTICIPANTES.length+")";
 }
 
 /* ---------- barra del evento (fija) ---------- */
@@ -579,25 +624,35 @@ function paintEvt(){
   });
   box.appendChild(el("span","cuenta",faltan()));
 }
+var LIMITE=new Date(2026,11,24,0,0,0);
 function faltan(){
-  var hoy=new Date();hoy.setHours(0,0,0,0);
-  var t=new Date(hoy.getFullYear(),11,24);
-  if(hoy.getTime()>t.getTime())t=new Date(hoy.getFullYear()+1,11,24);
-  var d=Math.round((t-hoy)/86400000);
-  if(d===0)return "🎉 ¡Es hoy!";
-  if(d===1)return "⏳ Falta 1 día";
-  return "⏳ Faltan "+d+" días";
+  var ms=LIMITE.getTime()-Date.now();
+  if(ms<=0)return "🎉 ¡Feliz Navidad!";
+  var seg=Math.floor(ms/1000),d=Math.floor(seg/86400),h=Math.floor(seg%86400/3600),m=Math.floor(seg%3600/60),sg=seg%60;
+  var dd=d===1?"1 día":d+" días";
+  return "⏳ Faltan "+dd+", "+h+" h, "+m+" min, "+sg+" s";
 }
+function tictac(){
+  var c=document.querySelector("#evt .cuenta");
+  if(c)c.textContent=faltan();
+}
+setInterval(tictac,1000);
 paintEvt();
 
 /* ---------- guardar / cargar ---------- */
 function limpiaNombre(n){return String(n||"").replace(/\s+/g," ").trim()}
 function formData(){
-  return {nombre:limpiaNombre($("#f-nombre").value),ideas:readIdeas(),talla:$("#f-talla").value.trim(),
+  var p=participante($("#f-nombre").value);
+  return {id:p?p.id:"",nombre:p?p.nombre:"",ideas:readIdeas(),talla:$("#f-talla").value.trim(),
     colores:$("#f-colores").value.trim(),evitar:$("#f-evitar").value.trim(),notas:$("#f-notas").value.trim()};
 }
+function limpiaForm(){
+  setIdeas(null);$("#f-talla").value="";$("#f-colores").value="";
+  $("#f-evitar").value="";$("#f-notas").value="";
+}
 function fillForm(d){
-  $("#f-nombre").value=d.nombre||"";setIdeas(d.ideas);
+  if(d.id||d.slug)$("#f-nombre").value=d.id||d.slug;
+  setIdeas(d.ideas);
   $("#f-talla").value=d.talla||"";$("#f-colores").value=d.colores||"";
   $("#f-evitar").value=d.evitar||"";$("#f-notas").value=d.notas||"";
 }
@@ -610,24 +665,15 @@ function msg(t,bad,conFoto){
 
 $("#save").addEventListener("click",async function(){
   var d=formData();
-  if(!d.nombre){msg("Escribe tu nombre primero.",1);$("#f-nombre").focus();return}
-  if(!slug(d.nombre)){msg("Tu nombre necesita al menos una letra o un número.",1);$("#f-nombre").focus();return}
+  if(!d.id){msg("Elige tu nombre de la lista.",1);$("#f-nombre").focus();return}
   if(!d.ideas.length){msg("Escribe al menos una idea de regalo.",1);return}
   if(!dbh){msg("Sin conexión con la lista: usa el botón de copiar.",1);return}
   var btn=this;btn.disabled=true;var old=btn.textContent;btn.textContent="Guardando…";msg("");
   try{
-    var id=store(lsKey("docid"));
-    if(!id){
-      var base=slug(d.nombre);
-      var yaHay=findPerson(base);
-      if(yaHay&&!duplicado){btn.disabled=false;btn.textContent=old;preguntaDuplicado(base,yaHay.nombre);return}
-      id=(duplicado==="otra")?idLibre(base):base;
-    }
-    duplicado=null;$("#dup").hidden=true;
+    var id=d.id;
     d.slug=id;d.actualizado=Date.now();
     store(lsKey("docid"),id);
     store(lsKey("nombre"),d.nombre);
-    $("#f-nombre").value=d.nombre;
     await dbh.doc("wishlists/"+id).set(d);
     msg("Listo, tus sugerencias quedaron guardadas ✓",0,"feliz");
     refresh();
@@ -637,13 +683,11 @@ $("#save").addEventListener("click",async function(){
 });
 
 $("#load").addEventListener("click",async function(){
-  var n=limpiaNombre($("#f-nombre").value)||store(lsKey("nombre"))||"";
-  var id=store(lsKey("docid"))||slug(n);
-  if(!id){msg("Escribe tu nombre y vuelve a tocar el botón.",1);return}
+  var id=$("#f-nombre").value;
+  if(!id){msg("Elige tu nombre de la lista primero.",1);$("#f-nombre").focus();return}
   var found=findPerson(id);
   if(!found&&dbh)found=await getDoc("wishlists/"+id);
-  if(!found){msg("Todavía no hay nada guardado con ese nombre.",1);return}
-  store(lsKey("docid"),id);store(lsKey("nombre"),found.nombre||n);
+  if(!found){msg("Todavía no has guardado nada con ese nombre.",1);return}
   fillForm(found);msg("Cargadas. Cámbialas y vuelve a guardar.");
 });
 
@@ -728,7 +772,7 @@ function renderPick(){
   var area=$("#pick-area");if(!area)return;area.textContent="";
   var pick=savedPick();
   if(pick&&pick.id){
-    var p=findPerson(pick.id);
+    var p=findPerson(pick.id)||participante(pick.id);
     if(p){
       if(!mostrando){area.appendChild(tapado());return}
       area.appendChild(personCard(p));
@@ -747,13 +791,6 @@ function renderPick(){
     n.appendChild(el("p","muted","Revisa tu conexión y vuelve a cargar la página."));
     area.appendChild(n);return;
   }
-  if(!lists.length){
-    var v=el("div","empty");
-    v.appendChild(foto("esperando","Perrito esperando"));
-    v.appendChild(el("p",null,"Todavía nadie ha escrito sus sugerencias."));
-    v.appendChild(el("p","muted","En cuanto alguien las guarde en el paso 1, su nombre va a aparecer aquí."));
-    area.appendChild(v);return;
-  }
   var av=el("div","aviso");
   av.appendChild(foto("senalando","Ratón señalando"));
   var txt=el("div");
@@ -763,19 +800,19 @@ function renderPick(){
 
   var yo=store(lsKey("docid"))||slug(store(lsKey("nombre"))||"");
   var grid=el("div","names");
-  sorted().forEach(function(p){
-    if(p.id===yo){
-      var m=el("button","yo");m.type="button";m.disabled=true;
-      m.appendChild(foto(avatarDe(p.id),"","av"));m.appendChild(el("span",null,p.nombre+" (tú)"));
-      grid.appendChild(m);return;
-    }
-    var b=el("button");b.type="button";
-    b.appendChild(foto(avatarDe(p.id),"","av"));b.appendChild(el("span",null,p.nombre));
-    b.addEventListener("click",function(){askConfirm(p)});
+  PARTICIPANTES.forEach(function(p){
+    var ok=yaEscribio(p.id);
+    var clase=(ok?"ok":"falta")+(p.id===yo?" yo":"");
+    var b=el("button",clase);b.type="button";
+    b.appendChild(foto(avatarDe(p.id),"","av"));
+    b.appendChild(el("span",null,p.nombre+(p.id===yo?" (tú)":"")));
+    b.appendChild(el("b","marca",ok?"✓":"✗"));
+    if(p.id===yo){b.disabled=true}
+    else b.addEventListener("click",function(){askConfirm(findPerson(p.id)||p)});
     grid.appendChild(b);
   });
   area.appendChild(grid);
-  area.appendChild(el("p","note","¿No está quien te tocó? Todavía no escribe sus sugerencias: vuelve más tarde y aparecerá aquí."));
+  area.appendChild(el("p","note","✓ ya escribió sus sugerencias · ✗ todavía no. Puedes abrir a quien te tocó aunque tenga ✗: en cuanto escriba, sus ideas aparecen aquí solas."));
 }
 
 /* ---------- respaldo sin conexión ---------- */
@@ -846,7 +883,7 @@ function migraDocId(){
   var n=store(lsKey("nombre"));if(!n)return;
   if(findPerson(slug(n)))store(lsKey("docid"),slug(n));
 }
-function refresh(){migraDocId();calcAvatares();paintRegistrados();if(!confirming)renderPick()}
+function refresh(){paintRegistrados();if(!confirming)renderPick()}
 
 var timer=setTimeout(function(){
   if(settled)return;settled=true;
