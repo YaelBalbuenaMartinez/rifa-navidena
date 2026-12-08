@@ -348,10 +348,20 @@ label .hint{font-weight:400;color:var(--soft)}
 var $=function(s){return document.querySelector(s)};
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 var POOL=["navideno","espiando","senalando","sorprendido","feliz","esperando","rogando"];
-function avatarDe(id){
-  var h=0,t=String(id||"");
-  for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;
-  return POOL[h%POOL.length];
+var avatarMap={};
+function hashId(id){var h=0,t=String(id||"");for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h}
+function avatarDe(id){return avatarMap[id]||POOL[hashId(id)%POOL.length]}
+function calcAvatares(){
+  avatarMap={};var usados={},n=0;
+  sorted().forEach(function(p){
+    if(n>=POOL.length){usados={};n=0}
+    var inicio=hashId(p.id)%POOL.length;
+    for(var i=0;i<POOL.length;i++){
+      var c=POOL[(inicio+i)%POOL.length];
+      if(!usados[c]){usados[c]=1;n++;avatarMap[p.id]=c;return}
+    }
+    avatarMap[p.id]=POOL[inicio];
+  });
 }
 function foto(nombre,alt,cls){
   var i=document.createElement("img");
@@ -836,7 +846,7 @@ function migraDocId(){
   var n=store(lsKey("nombre"));if(!n)return;
   if(findPerson(slug(n)))store(lsKey("docid"),slug(n));
 }
-function refresh(){migraDocId();paintRegistrados();if(!confirming)renderPick()}
+function refresh(){migraDocId();calcAvatares();paintRegistrados();if(!confirming)renderPick()}
 
 var timer=setTimeout(function(){
   if(settled)return;settled=true;
