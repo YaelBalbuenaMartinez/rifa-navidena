@@ -55,7 +55,9 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 .evt span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:13.5px;backdrop-filter:blur(2px)}
 .evt button{background:none;border:1px dashed rgba(255,255,255,.45);color:inherit;border-radius:999px;padding:6px 14px;font-size:13px;opacity:.85}
 .evt button:hover{opacity:1}
-.bow{display:block;margin:0 auto}
+.bow{position:absolute;right:-6px;bottom:-2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.avatar-wrap{position:relative;width:104px;margin:0 auto 4px}
+.avatar{display:block;width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--gold2);box-shadow:0 8px 24px -10px rgba(0,0,0,.6)}
 </style>
 <header class="hero">
   <svg class="stars" viewBox="0 0 400 220" aria-hidden="true"><g fill="#fff"><circle cx="34" cy="96" r="1.5"/><circle cx="96" cy="130" r="1"/><circle cx="162" cy="88" r="1.3"/><circle cx="214" cy="142" r="1"/><circle cx="288" cy="102" r="1.6"/><circle cx="352" cy="126" r="1.1"/><circle cx="62" cy="186" r="1.2"/><circle cx="256" cy="192" r="1.3"/><circle cx="372" cy="176" r="1"/><circle cx="12" cy="146" r="1"/></g></svg>
@@ -69,11 +71,14 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
     </g>
   </svg>
   <div class="wrap">
-    <svg class="bow" width="54" height="54" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <div class="avatar-wrap">
+      <img class="avatar" src="img/navideno.jpg" alt="Gatito navideño" width="104" height="104">
+    <svg class="bow" width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true">
       <rect x="4" y="18" width="40" height="26" rx="3" fill="#c62f27"/><rect x="4" y="18" width="40" height="26" rx="3" stroke="#8d1a15" stroke-width="1.5"/>
       <rect x="20" y="18" width="8" height="26" fill="#e8c468"/><rect x="4" y="26" width="40" height="7" fill="#e8c468"/>
       <path d="M24 18c-5-10-16-9-14-2 1.6 5.6 10 5.3 14 2Zm0 0c5-10 16-9 14-2-1.6 5.6-10 5.3-14 2Z" fill="#e8c468" stroke="#b98b2a" stroke-width="1.2" stroke-linejoin="round"/>
     </svg>
+    </div>
     <h1>Rifa de <em>Regalos Sorpresa</em></h1>
     <p class="sub">Ya salió el sorteo. Escribe lo que te gustaría recibir y después abre el nombre de quien te tocó.</p>
     <div class="evt" id="evt"></div>
@@ -113,10 +118,15 @@ label .hint{font-weight:400;color:var(--soft)}
 .ghost:hover{border-color:var(--pine)}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
 .note{font-size:13.5px;color:var(--soft);margin:14px 0 0}
+.dup{margin-top:16px;padding:16px;border:1.5px dashed var(--berry);border-radius:14px;background:#fff4e3}
+@media (prefers-color-scheme:dark){.dup{background:#2b1f14}}
+.dup b{display:block;font-size:15.5px;margin-bottom:4px}
+.dup p{margin:0;font-size:14px;color:var(--soft)}
+.dup .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .who{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line)}
 .who h3{font-size:15px;font-family:Outfit;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:7px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips span{background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+.chips span{background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;overflow-wrap:anywhere;max-width:100%}
 </style>
 
 <main class="wrap">
@@ -133,7 +143,7 @@ label .hint{font-weight:400;color:var(--soft)}
     <h2>Escribe lo que te gustaría recibir</h2>
     <p class="lead">Tus sugerencias las verá únicamente la persona que te tocó. Entre más concreto, mejor: talla, color, sabor, marca, un enlace.</p>
 
-    <label for="f-nombre">Tu nombre <span class="hint">· tal como lo conocen en el grupo</span></label>
+    <label for="f-nombre">Tu nombre <span class="hint">· tal como lo conocen en el grupo. Si luego lo cambias, se actualiza tu misma ficha</span></label>
     <input id="f-nombre" autocomplete="name" placeholder="Ej. María Fernanda">
 
     <label>Tus ideas de regalo <span class="hint">· de 1 a 8, la primera es la que más quieres</span></label>
@@ -162,6 +172,7 @@ label .hint{font-weight:400;color:var(--soft)}
       <button class="ghost" id="load" type="button">Ya las había escrito, cargarlas</button>
       <span id="save-msg" class="muted" style="font-size:14px"></span>
     </div>
+    <div id="dup" class="dup" hidden></div>
     <p class="note">Puedes volver a entrar y cambiarlas cuantas veces quieras: se guardan con tu nombre.</p>
 
     <div class="who">
@@ -177,7 +188,7 @@ label .hint{font-weight:400;color:var(--soft)}
   .aviso b{display:block;font-size:15px;margin-bottom:3px}
   .aviso p{margin:0;font-size:14px;color:var(--soft)}
   .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
-  .names button{position:relative;text-align:left;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 40px;font-size:15.5px;font-weight:500;color:var(--ink);transition:transform .12s,border-color .12s,background .12s}
+  .names button{position:relative;text-align:left;overflow-wrap:anywhere;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 40px;font-size:15.5px;font-weight:500;color:var(--ink);transition:transform .12s,border-color .12s,background .12s}
   .names button::before{content:"";position:absolute;left:14px;top:50%;margin-top:-7px;width:14px;height:14px;border-radius:3px;background:var(--berry);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
   .names button::after{content:"";position:absolute;left:14px;top:50%;margin-top:-7px;width:14px;height:14px;background:linear-gradient(90deg,transparent 42%,var(--gold2) 42% 58%,transparent 58%),linear-gradient(0deg,transparent 42%,var(--gold2) 42% 58%,transparent 58%)}
   .names button:hover{transform:translateY(-2px);border-color:var(--pine);background:var(--card)}
@@ -193,12 +204,12 @@ label .hint{font-weight:400;color:var(--soft)}
   @media (prefers-color-scheme:dark){.giftcard header{background:linear-gradient(135deg,#24402e,#17261d)}}
   .giftcard header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px)}
   .giftcard header .k{position:relative;font:600 11px/1 Outfit;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
-  .giftcard header h3{position:relative;font-size:28px;margin-top:6px}
+  .giftcard header h3{position:relative;font-size:28px;margin-top:6px;overflow-wrap:anywhere}
   .giftcard .body{padding:20px}
   .ideas-list{list-style:none;margin:0;padding:0;counter-reset:i}
   .ideas-list li{counter-increment:i;padding:14px 0;border-bottom:1px dashed var(--line)}
   .ideas-list li:last-child{border-bottom:none}
-  .ideas-list .txt{display:flex;gap:11px;font-size:17px;font-weight:500;align-items:baseline}
+  .ideas-list .txt{display:flex;gap:11px;font-size:17px;font-weight:500;align-items:baseline;overflow-wrap:anywhere}
   .ideas-list .txt::before{content:counter(i);font:700 12px/1.7 Outfit;background:var(--berry);color:#fff;min-width:21px;height:21px;border-radius:50%;text-align:center;flex:none}
   @media (prefers-color-scheme:dark){.ideas-list .txt::before{color:#2a1210}}
   .shops{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0 32px}
@@ -240,6 +251,13 @@ label .hint{font-weight:400;color:var(--soft)}
   .item .lk{display:flex;gap:5px;flex-wrap:wrap}
   .item .lk a{font-size:12.5px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--pine);background:var(--paper2);font-weight:500}
   .item .lk a:hover{border-color:var(--pine)}
+  .fotomeme{display:block;object-fit:cover;border-radius:50%;border:3px solid var(--gold2);box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}
+  .aviso .fotomeme{width:62px;height:62px;flex:none;border-width:2px}
+  .confirm .fotomeme,.tapado .fotomeme{width:96px;height:96px;margin:0 auto 4px}
+  .empty .fotomeme{width:84px;height:84px;margin:0 auto 14px}
+  .sinideas{display:flex;gap:13px;align-items:center}
+  .sinideas .fotomeme{width:58px;height:58px;flex:none;border-width:2px}
+  .mini{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:2px solid var(--gold2)}
   .foot{position:relative;z-index:1;text-align:center;padding:36px 18px 48px;color:var(--soft);font-size:13.5px}
   .foot svg{display:block;margin:0 auto 10px}
   </style>
@@ -316,6 +334,12 @@ label .hint{font-weight:400;color:var(--soft)}
 "use strict";
 var $=function(s){return document.querySelector(s)};
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function foto(nombre,alt,cls){
+  var i=document.createElement("img");
+  i.src="img/"+nombre+".jpg";i.alt=alt||"";i.loading="lazy";i.width=300;i.height=300;
+  i.className="fotomeme"+(cls?" "+cls:"");
+  return i;
+}
 function slug(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 
@@ -460,7 +484,8 @@ $("#add-idea").addEventListener("click",function(){
 function readIdeas(){
   return [].map.call($("#ideas").children,function(r){
     var i=r.querySelectorAll("input");
-    return {texto:i[0].value.trim(),link:/^https?:\/\//.test(i[1].value.trim())?i[1].value.trim():""}
+    var l=i[1].value.trim();if(/^http:\/\//i.test(l))l="https://"+l.slice(7);
+    return {texto:i[0].value.trim(),link:/^https:\/\//i.test(l)?l:""}
   }).filter(function(i){return i.texto});
 }
 
@@ -510,8 +535,9 @@ function paintEvt(){
 paintEvt();
 
 /* ---------- guardar / cargar ---------- */
+function limpiaNombre(n){return String(n||"").replace(/\s+/g," ").trim()}
 function formData(){
-  return {nombre:$("#f-nombre").value.trim(),ideas:readIdeas(),talla:$("#f-talla").value.trim(),
+  return {nombre:limpiaNombre($("#f-nombre").value),ideas:readIdeas(),talla:$("#f-talla").value.trim(),
     colores:$("#f-colores").value.trim(),evitar:$("#f-evitar").value.trim(),notas:$("#f-notas").value.trim()};
 }
 function fillForm(d){
@@ -519,19 +545,35 @@ function fillForm(d){
   $("#f-talla").value=d.talla||"";$("#f-colores").value=d.colores||"";
   $("#f-evitar").value=d.evitar||"";$("#f-notas").value=d.notas||"";
 }
-function msg(t,bad){var m=$("#save-msg");m.textContent=t;m.style.color=bad?"var(--berry)":"var(--pine)"}
+function msg(t,bad,conFoto){
+  var m=$("#save-msg");m.textContent="";
+  if(conFoto){var f=foto(conFoto,"");f.className="mini";m.appendChild(f)}
+  m.appendChild(document.createTextNode(t));
+  m.style.color=bad?"var(--berry)":"var(--pine)";
+}
 
 $("#save").addEventListener("click",async function(){
   var d=formData();
   if(!d.nombre){msg("Escribe tu nombre primero.",1);$("#f-nombre").focus();return}
+  if(!slug(d.nombre)){msg("Tu nombre necesita al menos una letra o un número.",1);$("#f-nombre").focus();return}
   if(!d.ideas.length){msg("Escribe al menos una idea de regalo.",1);return}
   if(!dbh){msg("Sin conexión con la lista: usa el botón de copiar.",1);return}
   var btn=this;btn.disabled=true;var old=btn.textContent;btn.textContent="Guardando…";msg("");
   try{
-    d.slug=slug(d.nombre);d.actualizado=Date.now();
+    var id=store(lsKey("docid"));
+    if(!id){
+      var base=slug(d.nombre);
+      var yaHay=findPerson(base);
+      if(yaHay&&!duplicado){btn.disabled=false;btn.textContent=old;preguntaDuplicado(base,yaHay.nombre);return}
+      id=(duplicado==="otra")?idLibre(base):base;
+    }
+    duplicado=null;$("#dup").hidden=true;
+    d.slug=id;d.actualizado=Date.now();
+    store(lsKey("docid"),id);
     store(lsKey("nombre"),d.nombre);
-    await dbh.doc("wishlists/"+d.slug).set(d);
-    msg("Listo, tus sugerencias quedaron guardadas ✓");
+    $("#f-nombre").value=d.nombre;
+    await dbh.doc("wishlists/"+id).set(d);
+    msg("Listo, tus sugerencias quedaron guardadas ✓",0,"feliz");
     refresh();
     if(window.__recargar)window.__recargar();
   }catch(e){msg("No se pudo guardar. Revisa tu conexión y vuelve a intentar.",1)}
@@ -539,11 +581,13 @@ $("#save").addEventListener("click",async function(){
 });
 
 $("#load").addEventListener("click",async function(){
-  var n=$("#f-nombre").value.trim()||store(lsKey("nombre"))||"";
-  if(!n){msg("Escribe tu nombre y vuelve a tocar el botón.",1);return}
-  var found=findPerson(slug(n));
-  if(!found&&dbh)found=await getDoc("wishlists/"+slug(n));
+  var n=limpiaNombre($("#f-nombre").value)||store(lsKey("nombre"))||"";
+  var id=store(lsKey("docid"))||slug(n);
+  if(!id){msg("Escribe tu nombre y vuelve a tocar el botón.",1);return}
+  var found=findPerson(id);
+  if(!found&&dbh)found=await getDoc("wishlists/"+id);
   if(!found){msg("Todavía no hay nada guardado con ese nombre.",1);return}
+  store(lsKey("docid"),id);store(lsKey("nombre"),found.nombre||n);
   fillForm(found);msg("Cargadas. Cámbialas y vuelve a guardar.");
 });
 
@@ -562,7 +606,12 @@ function personCard(p){
       li.appendChild(shopLinks(i.texto,i.link));ul.appendChild(li);
     });
     b.appendChild(ul);
-  }else b.appendChild(el("p","muted","No escribió ideas concretas. Échale un ojo al paso 3."));
+  }else{
+    var si=el("div","sinideas");
+    si.appendChild(foto("rogando","Gatito rogando"));
+    si.appendChild(el("p","muted","No escribió ideas concretas. Échale un ojo al paso 3."));
+    b.appendChild(si);
+  }
   var g=el("div","meta-grid");
   [["Tallas",p.talla],["Colores y estilos",p.colores],["Mejor no regalar",p.evitar],["Notas",p.notas]].forEach(function(x){
     if(!x[1])return;var d=el("div");d.appendChild(el("b",null,x[0]));d.appendChild(el("span",null,x[1]));g.appendChild(d);
@@ -576,7 +625,7 @@ function personCard(p){
 }
 function tapado(){
   var c=el("div","tapado");
-  c.appendChild(el("div","ic","🎁"));
+  c.appendChild(foto("espiando","Gatito espiando"));
   c.appendChild(el("h3",null,"Tu persona está oculta"));
   c.appendChild(el("p",null,"Ya elegiste a quien te tocó. Lo dejamos tapado para que nadie lo vea por encima de tu hombro ni si alguien agarra tu teléfono."));
   var b=el("button","primary","Mostrar quién me tocó");b.type="button";
@@ -601,7 +650,7 @@ function undoBtn(){
 function askConfirm(p){
   var area=$("#pick-area");area.textContent="";
   var box=el("div","confirm");
-  box.appendChild(el("div",null,"🎁")).style.fontSize="34px";
+  box.appendChild(foto("sorprendido","Gatito sorprendido"));
   box.appendChild(el("h3",null,p.nombre));
   box.appendChild(el("p",null,"¿Es esta la persona que te tocó en el sorteo? Solo vas a poder abrir una lista: si confirmas a alguien equivocado, ya no podrás ver la de la persona correcta."));
   var btns=el("div","btns");
@@ -637,18 +686,19 @@ function renderPick(){
   }
   if(!lists.length){
     var v=el("div","empty");
+    v.appendChild(foto("esperando","Perrito esperando"));
     v.appendChild(el("p",null,"Todavía nadie ha escrito sus sugerencias."));
     v.appendChild(el("p","muted","En cuanto alguien las guarde en el paso 1, su nombre va a aparecer aquí."));
     area.appendChild(v);return;
   }
   var av=el("div","aviso");
-  av.appendChild(el("div","ic","⚠️"));
+  av.appendChild(foto("senalando","Ratón señalando"));
   var txt=el("div");
-  txt.appendChild(el("b",null,"Asegúrate de elegir bien"));
+  txt.appendChild(el("b",null,"⚠️ Asegúrate de elegir bien"));
   txt.appendChild(el("p",null,"Abre únicamente el nombre que te salió a ti en el sorteo. Es una sola oportunidad: al confirmar, esa lista queda abierta y ya no podrás ver la de nadie más. Y no le digas a nadie quién te tocó."));
   av.appendChild(txt);area.appendChild(av);
 
-  var yo=slug(store(lsKey("nombre"))||"");
+  var yo=store(lsKey("docid"))||slug(store(lsKey("nombre"))||"");
   var grid=el("div","names");
   sorted().forEach(function(p){
     if(p.id===yo){
@@ -711,7 +761,26 @@ var _askConfirm=askConfirm;
 askConfirm=function(p){confirming=true;_askConfirm(p)};
 var _renderPick=renderPick;
 renderPick=function(){confirming=false;_renderPick()};
-function refresh(){paintRegistrados();if(!confirming)renderPick()}
+var duplicado=null;
+function idLibre(base){var i=2,id=base;while(findPerson(id)){id=base+"-"+i;i++}return id}
+function preguntaDuplicado(base,nombre){
+  var box=$("#dup");box.textContent="";box.hidden=false;
+  box.appendChild(el("b",null,"Ya hay alguien registrado como \u201c"+nombre+"\u201d"));
+  box.appendChild(el("p",null,"\u00bfEsa ficha es tuya, o eres otra persona del grupo que se llama igual? Si es tuya la actualizamos; si no, te hacemos una aparte."));
+  var btns=el("div","btns");
+  var b1=el("button","primary","Es m\u00eda, actualizarla");b1.type="button";
+  b1.addEventListener("click",function(){duplicado="misma";box.hidden=true;$("#save").click()});
+  var b2=el("button","ghost","Soy otra persona");b2.type="button";
+  b2.addEventListener("click",function(){duplicado="otra";box.hidden=true;$("#save").click()});
+  btns.appendChild(b1);btns.appendChild(b2);box.appendChild(btns);
+  box.scrollIntoView({block:"center"});
+}
+function migraDocId(){
+  if(store(lsKey("docid")))return;
+  var n=store(lsKey("nombre"));if(!n)return;
+  if(findPerson(slug(n)))store(lsKey("docid"),slug(n));
+}
+function refresh(){migraDocId();paintRegistrados();if(!confirming)renderPick()}
 
 var timer=setTimeout(function(){
   if(settled)return;settled=true;
