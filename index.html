@@ -124,6 +124,20 @@ label .hint{font-weight:400;color:var(--soft)}
 .dup b{display:block;font-size:15.5px;margin-bottom:4px}
 .dup p{margin:0;font-size:14px;color:var(--soft)}
 .dup .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#f-foto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fotos-lista{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.fotos-lista figure{position:relative;margin:0}
+.fotos-lista img{width:86px;height:86px;object-fit:cover;border-radius:12px;border:1.5px solid var(--line);display:block}
+.fotos-lista button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid var(--card);background:var(--berry);color:#fff;font-size:15px;line-height:1;padding:0}
+.subir{display:inline-block;border:1px dashed var(--line);color:var(--pine);border-radius:10px;padding:10px 16px;font-size:14.5px;font-weight:500;cursor:pointer;margin:0}
+.subir:hover{border-color:var(--pine);background:var(--paper2)}
+.subir.lleno{opacity:.5;cursor:not-allowed}
+#foto-msg{margin-top:8px}
+#foto-msg.mal{color:var(--berry)}
+.galeria{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+.galeria button{padding:0;border:1.5px solid var(--line);border-radius:12px;background:none;line-height:0;overflow:hidden}
+.galeria img{width:94px;height:94px;object-fit:cover;display:block}
+.zoom-img{max-width:100%;max-height:58vh;border-radius:14px;display:block;margin:0 auto 16px;object-fit:contain}
 .who{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line)}
 .wa{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:#1f9d55;color:#fff;text-decoration:none;border-radius:999px;padding:11px 18px;font-size:14.5px;font-weight:600;box-shadow:0 8px 18px -10px rgba(31,157,85,.9)}
 .wa:hover{background:#1a8549}
@@ -167,6 +181,12 @@ label .hint{font-weight:400;color:var(--soft)}
     <label>Tus ideas de regalo <span class="hint">· de 1 a 8, la primera es la que más quieres</span></label>
     <div id="ideas"></div>
     <button type="button" class="addbtn" id="add-idea">+ Agregar otra idea</button>
+
+    <label for="f-foto-btn">Fotos de lo que te gustaría <span class="hint">· opcional, hasta 3 · una foto dice más que diez palabras</span></label>
+    <div class="fotos-lista" id="fotos-lista"></div>
+    <label class="subir" id="f-foto-btn" for="f-foto">📷 Agregar foto</label>
+    <input type="file" id="f-foto" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+    <p class="note" id="foto-msg"></p>
 
     <div class="row2">
       <div>
@@ -571,11 +591,20 @@ setIdeas(null);
     msg("");
     if(!sel.value)return;
     var ya=findPerson(sel.value);
-    if(ya){fillForm(ya);msg("Ya tenías sugerencias guardadas: aquí están.")}
+    if(ya){
+      fillForm(ya);msg("Ya tenías sugerencias guardadas: aquí están.");
+      misFotos=[];pintaFotos();
+      if(ya.nfotos)traeFotos(sel.value).then(function(l){misFotos=l.slice(0,MAXF);pintaFotos()});
+    }
     else{limpiaForm()}
   });
 })();
 extras();
+$("#f-foto").addEventListener("change",function(){
+  var f=this.files?Array.prototype.slice.call(this.files):[];
+  this.value="";
+  if(f.length)agregaFotos(f);
+});
 $("#add-idea").addEventListener("click",function(){
   var box=$("#ideas");if(box.children.length>=MAXI){this.disabled=true;return}
   box.appendChild(ideaRow());if(box.children.length>=MAXI)this.disabled=true;
@@ -609,7 +638,7 @@ function normSnap(snap){
     if(ids&&!Array.isArray(ids)&&typeof ids==="object")ids=Object.keys(ids).sort().map(function(k){return ids[k]});
     if(!Array.isArray(ids))ids=[];
     ids=ids.filter(function(i){return i&&i.texto});
-    return {id:(d&&d.id)||data.slug||slug(data.nombre),nombre:data.nombre||"",ideas:ids,
+    return {id:(d&&d.id)||data.slug||slug(data.nombre),nombre:data.nombre||"",ideas:ids,nfotos:data.nfotos||0,
       talla:data.talla||"",colores:data.colores||"",evitar:data.evitar||"",notas:data.notas||"",actualizado:data.actualizado||0}
   }).filter(function(d){return d.nombre&&d.id});
 }
@@ -684,9 +713,96 @@ function formData(){
   return {id:p?p.id:"",nombre:p?p.nombre:"",ideas:readIdeas(),talla:$("#f-talla").value.trim(),
     colores:$("#f-colores").value.trim(),evitar:$("#f-evitar").value.trim(),notas:$("#f-notas").value.trim()};
 }
+/* ---------- fotos de las sugerencias ---------- */
+var MAXF=3, MAXBYTES=8*1024*1024, misFotos=[];
+function avisoFoto(t,mal){var m=$("#foto-msg");m.textContent=t||"";m.className="note"+(mal?" mal":"")}
+function pintaFotos(){
+  var box=$("#fotos-lista");box.textContent="";
+  misFotos.forEach(function(src,i){
+    var fig=document.createElement("figure");
+    var im=document.createElement("img");im.src=src;im.alt="Foto "+(i+1);
+    var x=el("button",null,"×");x.type="button";x.setAttribute("aria-label","Quitar la foto "+(i+1));
+    x.addEventListener("click",function(){misFotos.splice(i,1);pintaFotos();avisoFoto("")});
+    fig.appendChild(im);fig.appendChild(x);box.appendChild(fig);
+  });
+  var b=$("#f-foto-btn");
+  if(b)b.className="subir"+(misFotos.length>=MAXF?" lleno":"");
+}
+function comprime(file){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onerror=function(){rej(new Error("lectura"))};
+    fr.onload=function(){
+      var img=new Image();
+      img.onerror=function(){rej(new Error("formato"))};
+      img.onload=function(){
+        try{
+          var max=760,w=img.naturalWidth,h=img.naturalHeight;
+          if(!w||!h){rej(new Error("formato"));return}
+          var e=Math.min(1,max/Math.max(w,h));
+          var c=document.createElement("canvas");
+          c.width=Math.max(1,Math.round(w*e));c.height=Math.max(1,Math.round(h*e));
+          var ctx=c.getContext("2d");
+          ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+          ctx.drawImage(img,0,0,c.width,c.height);
+          var q=0.72,url=c.toDataURL("image/jpeg",q);
+          while(url.length>230000&&q>0.35){q-=0.12;url=c.toDataURL("image/jpeg",q)}
+          if(url.length>320000){rej(new Error("grande"));return}
+          res(url);
+        }catch(err){rej(new Error("formato"))}
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function agregaFotos(files){
+  var errores=[],sumadas=0;
+  avisoFoto(files.length>1?"Procesando las fotos…":"Procesando la foto…");
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    if(!f){continue}
+    if(misFotos.length>=MAXF){errores.push("Solo caben "+MAXF+" fotos.");break}
+    if(!f.type||f.type.indexOf("image/")!==0){errores.push("“"+f.name+"” no es una imagen.");continue}
+    if(f.size>MAXBYTES){errores.push("“"+f.name+"” pesa más de 8 MB.");continue}
+    try{misFotos.push(await comprime(f));sumadas++}
+    catch(err){
+      errores.push(err.message==="grande"
+        ? "“"+f.name+"” es demasiado grande aunque la comprimimos."
+        : "No se pudo leer “"+f.name+"”. Prueba con una JPG o PNG.");
+    }
+  }
+  pintaFotos();
+  if(errores.length)avisoFoto(errores.join(" "),1);
+  else if(sumadas)avisoFoto(sumadas===1?"Foto lista. No olvides guardar.":sumadas+" fotos listas. No olvides guardar.");
+}
+async function traeFotos(id){
+  if(!dbh)return[];
+  var d=await getDoc("fotos/"+id);
+  var l=d&&d.lista;
+  if(l&&!Array.isArray(l))l=Object.keys(l).sort().map(function(k){return l[k]});
+  return (l||[]).filter(function(x){return typeof x==="string"&&x.indexOf("data:image/")===0});
+}
+function zoomImagen(src,titulo){
+  var ov=el("div","zoom"),card=el("div","zoom-card");
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  var im=document.createElement("img");im.src=src;im.alt=titulo||"";im.className="zoom-img";
+  card.appendChild(im);
+  if(titulo)card.appendChild(el("h3",null,titulo));
+  var c=el("button","ghost","Cerrar");c.type="button";card.appendChild(c);
+  ov.appendChild(card);
+  function cerrar(){ov.remove();document.removeEventListener("keydown",esc)}
+  function esc(e){if(e.key==="Escape")cerrar()}
+  c.addEventListener("click",cerrar);
+  ov.addEventListener("click",function(e){if(e.target===ov)cerrar()});
+  document.addEventListener("keydown",esc);
+  document.body.appendChild(ov);
+  try{c.focus()}catch(e){}
+}
 function limpiaForm(){
   setIdeas(null);$("#f-talla").value="";$("#f-colores").value="";
   $("#f-evitar").value="";$("#f-notas").value="";
+  misFotos=[];pintaFotos();avisoFoto("");
 }
 function fillForm(d){
   if(d.id||d.slug)$("#f-nombre").value=d.id||d.slug;
@@ -709,9 +825,10 @@ $("#save").addEventListener("click",async function(){
   var btn=this;btn.disabled=true;var old=btn.textContent;btn.textContent="Guardando…";msg("");
   try{
     var id=d.id;
-    d.slug=id;d.actualizado=Date.now();
+    d.slug=id;d.actualizado=Date.now();d.nfotos=misFotos.length;
     store(lsKey("docid"),id);
     store(lsKey("nombre"),d.nombre);
+    await dbh.doc("fotos/"+id).set({lista:misFotos});
     await dbh.doc("wishlists/"+id).set(d);
     msg("Listo, tus sugerencias quedaron guardadas ✓",0,"feliz");
     refresh();
@@ -727,6 +844,8 @@ $("#load").addEventListener("click",async function(){
   if(!found&&dbh)found=await getDoc("wishlists/"+id);
   if(!found){msg("Todavía no has guardado nada con ese nombre.",1);return}
   fillForm(found);msg("Cargadas. Cámbialas y vuelve a guardar.");
+  misFotos=[];pintaFotos();
+  if(found.nfotos)traeFotos(id).then(function(l){misFotos=l.slice(0,MAXF);pintaFotos()});
 });
 
 /* ---------- paso 2: elegir una sola vez ---------- */
@@ -762,6 +881,19 @@ function personCard(p){
     if(!x[1])return;var d=el("div");d.appendChild(el("b",null,x[0]));d.appendChild(el("span",null,x[1]));g.appendChild(d);
   });
   if(g.children.length)b.appendChild(g);
+  if(p.nfotos){
+    var gal=el("div","galeria");
+    b.appendChild(gal);
+    traeFotos(p.id).then(function(l){
+      l.forEach(function(src,i){
+        var bt=el("button");bt.type="button";bt.setAttribute("aria-label","Ver la foto "+(i+1)+" en grande");
+        var im=document.createElement("img");im.src=src;im.alt="Foto "+(i+1)+" de "+p.nombre;
+        bt.appendChild(im);
+        bt.addEventListener("click",function(){zoomImagen(src,p.nombre)});
+        gal.appendChild(bt);
+      });
+    });
+  }
   if(p.actualizado){
     var f=new Date(p.actualizado);
     b.appendChild(el("p","note","Actualizado el "+f.toLocaleDateString("es-MX",{day:"numeric",month:"long"})+" a las "+f.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})));
@@ -898,6 +1030,8 @@ function rtdb(base){
     }}
   };
 }
+
+pintaFotos();
 
 /* ---------- conexión ---------- */
 var confirming=false,settled=false;

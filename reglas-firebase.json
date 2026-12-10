@@ -7,6 +7,15 @@
         ".validate": "newData.hasChildren(['nombre'])"
       }
     },
+    "fotos": {
+      ".read": true,
+      "$persona": {
+        ".write": true,
+        "lista": {
+          "$i": { ".validate": "newData.isString() && newData.val().length < 400000" }
+        }
+      }
+    },
     "meta": {
       ".read": true,
       "evento": { ".write": true }
